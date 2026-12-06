@@ -7,135 +7,135 @@
 [![Agent Skill](https://img.shields.io/badge/format-Agent%20Skill%20(SKILL.md)-d97757.svg)](./SKILL.md)
 [![GitHub stars](https://img.shields.io/github/stars/endlessYoung/gemini-frontend-design-pro.svg?style=social)](https://github.com/endlessYoung/gemini-frontend-design-pro)
 
-**基于 Google `gemini-frontend-design` 的工程化增强版前端设计 Agent Skill：引入仓库事实预读、Grill-me 决策树问询、`FRONTEND-SPEC` 五维硬门禁与滚轮三维物理动效编排。**
+这是一个基于 Google 开源前端设计技能 `gemini-frontend-design`（v1.0.0, Apache-2.0）扩展而来的 Agent Skill。项目在保留原版基础视觉红线（字号档位限制、WCAG 对比度底线、剔除冗余装饰）的基础上，补齐了实际前端工程中常见的四个缺口：仓库上下文预读、决策树前置问询、前端设计原语规格门禁，以及滚轮与三维物理动效编排规范。
 
-`gemini-frontend-design-pro` 不以单轮提示词直接盲写页面，而是先静默读取项目代码与数据结构，通过 1–2 轮前沿决策树与开发者收敛组合规则与设计原语，在锁定可执行 `FRONTEND-SPEC` 门禁后再进入编码与视觉验收。
+[快速开始](#快速开始) · [示例展示](#示例展示) · [控制变量对照](#控制变量对照) · [执行流程](#执行流程) · [规范模块](#规范模块) · [目录结构](#目录结构)
 
-[快速开始](#快速开始) · [效果展示](#效果展示) · [控制变量对照](#控制变量对照) · [工作原理](#工作原理) · [设计原语与门禁](#设计原语与门禁) · [目录结构](#目录结构)
+![Grill-me 与 FRONTEND-SPEC 执行闭环](./showcase/grill-spec-loop.png)
 
-![Grill-me + FRONTEND-SPEC 闭环工作流](./showcase/grill-spec-loop.png)
+## 解决什么问题
 
-## 为什么需要 gemini-frontend-design-pro？
+原版 `gemini-frontend-design` 对单次静态页面的基础观感有明显帮助，但直接用于复杂业务页面或既有代码库时，通常会遇到以下四类问题：
 
-原版 `gemini-frontend-design`（Apache-2.0, Google Gemini）在字号上限、WCAG 对比度、禁用装饰噪音方面建立了优秀的底线规范，但在真实工程落地中仍存在四类高频痛点：
-
-- **仓库事实预读（Facts vs. Decisions）** — 提问前先自动扫描 `package.json`、CSS/Tailwind 令牌与后端数据模型，客观事实直接读代码，主观取舍才交由开发者拍板，避免脱离业务的泛化占位图表。
-- **Grill-me 前沿决策树** — 将开放式或混合风格诉求收敛为 1–2 轮带推荐项的单选决策；当出现多风格竞争时，强制锁定 `shared / switched / layered / split` 四选一组合契约。
-- **五维 `FRONTEND-SPEC` 硬门禁** — 编码前必须先冻结色彩对比度、排印阶梯、几何边界、空间归属与动效分镜五维契约，经确认后才允许生成业务组件，消除长页面跨区块视觉漂移。
-- **几何表面一致性锁 & 原型豁免** — 严格三选一锁定圆角族（`0px` / `6·10px` 同心圆角 / 胶囊）与边界语法（暴露式 `1px` 网格 / 顶部微内高光 / 浅色调纸），并针对开发者工具与高密度遥测台提供受控等宽与 `12px` 紧凑字号豁免。
-- **滚轮驱动三维 / 物理动效编排** — 拒绝泛化淡入淡出，将 `320vh–420vh` 锁屏滚动进度直接映射为镜头缩放、三维偏航旋转、光学/声学分层爆炸、光圈收敛、日照阴影或高并发显存矩阵压力曲线。
-- **渐进加载结构** — `SKILL.md` 保持精简入口，详细协议与模板拆分为 `references/` 按阶段按需读取，降低首轮上下文负载。
+1. **脱离项目上下文**：模型在不了解现有接口字段和样式配置的情况下直接生成页面，监控台容易退化成通用的百分比进度条和占位折线图。本仓库要求 Agent 在提问前先静默读取 `package.json`、CSS/Tailwind 变量以及后端数据结构，客观事实直接从代码中获取，不再反复询问开发者。
+2. **复合需求缺少消歧机制**：当需求同时包含多种展示目标（例如既要三维滚轮拆解，又要同屏对比参数曲线）时，单轮生成往往会退化为静态图加文字卡片列表。本仓库引入 Grill-me 决策树，在编码前用 1 到 2 轮带推荐项的单选问题锁定组合规则（`shared`、`switched`、`layered`、`split` 四选一）。
+3. **长页面跨区域样式漂移**：首屏观感尚可，但滚到下半屏后卡片圆角、边框粗细或字号档位容易变形。本仓库在编码前增加 `FRONTEND-SPEC` 确认环节，将色彩对比度、排印阶梯、唯一圆角族（`0px`、`6/10px` 同心圆角或胶囊系）与唯一边界语法提前冻结，全页强制复用同一套 CSS 变量。
+4. **缺少高密度场景豁免与动效标准**：针对开发者工具、工业遥测等高频值守界面，明确了等宽字体与第 4 档 `12px` 紧凑数据字号的显式豁免条件；针对产品展示页，提供了 `320vh–420vh` 锁屏滚轮阶段映射与三维 Canvas/SVG 动效编写规范。
 
 ## 快速开始
 
-### 1. 安装 Skill
+### 安装 Skill
 
-将仓库克隆到你的 AI 编码 Agent（Claude Code / Cursor / Antigravity / Codex 等）的全局或项目级 Skill 目录：
+将仓库克隆到你使用的 AI 编码工具（如 Claude Code、Cursor、Antigravity、Codex 等）的技能目录即可：
 
 ```bash
-# 全局安装（推荐）
+# 克隆到通用 Agent Skills 目录
 git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.agents/skills/gemini-frontend-design-pro
 
-# 或同步安装至 Claude Code 技能目录
+# 如果使用 Claude Code，可克隆至对应目录
 git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.claude/skills/gemini-frontend-design-pro
 ```
 
-### 2. 本地运行内置交互示例
+### 在本地查看内置示例
 
-`examples/` 下提供 7 个**零外部依赖**的单文件交互页面，直接用浏览器双击打开或通过本地静态服务访问即可体验滚轮拆解、实时曲线与遥测联动：
+`examples/` 目录下包含 7 个单文件 HTML 交互示例，不依赖任何外部 CDN 或构建工具，用浏览器直接打开文件，或通过本地静态服务预览即可：
 
 ```bash
 cd gemini-frontend-design-pro
 npx serve examples
 ```
 
-### 3. 在 Agent 对话中调用
+### 在对话中使用
+
+安装完成后，在编写或重构前端页面时直接指明使用该 Skill：
 
 ```text
-使用 gemini-frontend-design-pro 为当前仓库的推理监控页进行重构。
-先预读后端接口字段与样式配置，按 Grill-me 流程分轮确认，输出 FRONTEND-SPEC 获批后再写代码。
+请使用 gemini-frontend-design-pro 重构当前项目的推理监控页。
+先扫描仓库里的接口字段和样式配置，再分轮确认布局与设计原语，输出 FRONTEND-SPEC 确认后再写代码。
 ```
 
 > [!NOTE]
-> `gemini-frontend-design-pro` 是面向 AI 编码 Agent 的指令与契约体系（Agent Skill）。它依赖宿主 Agent 执行文件预读、交互问询、代码生成与浏览器视觉验收。
+> 本项目是一套面向 AI 编码 Agent 的设计规范与工作流技能（Agent Skill），文件读取、交互问询、代码编写与多视口截图验收均由宿主 Agent 完成。
 
-## 效果展示
+## 示例展示
 
-以下 7 个示例均基于本 Skill 的设计原语与滚轮动效编排规范生成，源码位于 [`examples/`](./examples/)：
+### ABYSS-4000 深海载人潜器下潜控制台
 
-### 新增完整流程实测：ABYSS-4000 深海载人潜器下潜控制台
+该示例按仓库完整流程（事实预读、Grill-me 决策确认、`FRONTEND-SPEC` 锁定、桌面与 `390×844` 移动端渲染复检）生成。页面采用 `380vh` 锁屏滚轮轨道驱动 `0m → 4000m` 下潜过程，联动展示 Ti-6Al-4V 耐压钛球壳的三维偏航与半剖应力环、`120kHz` 主动声呐海底地形扫描，以及右侧温盐深（CTD）和 SOFAR 声速剖面，滚至底部后自然衔接同色盘 `1px` 分隔线工程规格账本。
 
-经完整 **Stage 0 预读 → Stage 1 Grill-me → Stage 2 `FRONTEND-SPEC` 门禁 → Stage 3 桌面/移动双视口验收** 生成：`380vh` 锁屏滚轮驱动 `0m → 4000m` 下潜，联动 Ti-6Al-4V 耐压球壳半剖应力环、120kHz 主动声呐海底扫描、温盐深（CTD）与 SOFAR 声速剖面，滚到底部自然交接至同色盘 `1px` 工程规格账本（[`abyss4000-submersible.html`](./examples/abyss4000-submersible.html)）。
+源码文件：[`examples/abyss4000-submersible.html`](./examples/abyss4000-submersible.html)
 
 ![ABYSS-4000 深海载人潜器下潜控制台](./showcase/demo8-abyss4000.gif)
 
-| 光学硬件三维锁屏叙事 | 零 Hero 瑞士建筑光影 | 精密 DevTool 拓扑→球体 |
+### 其他场景示例
+
+| 光学硬件三维锁屏展示 | 零首屏横幅瑞士建筑光影 | 开发者工具 DAG 与边缘节点地球 |
 | --- | --- | --- |
-| `pinned_scroll_stage` · `420vh` 镜头缩放/旋转/9 组拆解/光圈收敛 | `content_direct` · 瑞士编辑部头版 + `320vh` 中庭日照阴影 | `concentric_6_12` + 顶部微内高光 · DAG 构筑变形 3D 边缘地球 |
+| `420vh` 滚轮控制镜头缩放、旋转、9 组镜片拆解与光圈收缩 | 取消大横幅直入瑞士编辑部头版，`320vh` 滚轮模拟中庭日照阴影 | `6/12px` 同心圆角与顶部微内高光，DAG 拓扑过渡到 3D 旋转地球 |
 | ![AETHER 电影镜头](./showcase/demo5-aether.gif) | ![MONOLITH 建筑光影](./showcase/demo2-monolith.gif) | ![RAYLINE 开发者工具](./showcase/demo3-rayline.gif) |
 | [`aether-cinema-lens.html`](./examples/aether-cinema-lens.html) | [`monolith-museum.html`](./examples/monolith-museum.html) | [`rayline-devtool.html`](./examples/rayline-devtool.html) |
 
-| 瑞士工业 0px 声学蓝图 | Grill-me 实测一：CHRONO-65 | Grill-me 实测二：INFER-BENCH |
+| 瑞士工业 0px 声学蓝图 | CHRONO-65 机械键盘分层联动 | INFER-BENCH 推理监控台 |
 | --- | --- | --- |
-| `zero_0px` + `exposed_1px_grid` · 双卷盘 + 24 档旋钮 + 3D FFT | `layered` 共享骨架 · 五层声学内胆滚轮拆解 + 实时力程曲线 | `content_direct` + 仓库预读 · 256 块 PagedAttention 矩阵 + Logprobs |
+| `0px` 直角与暴露式 `1px` 网格，含双卷盘、24 档旋钮与 3D FFT 频谱 | `layered` 共享骨架，左屏五层滚轮拆解联动右屏轴体力程曲线 | 预读仓库指标后直出 256 块 PagedAttention 显存矩阵与 Logprobs |
 | ![FIELD-04 工业声学](./showcase/demo4-field04.gif) | ![CHRONO-65 机械键盘](./showcase/demo6-chrono65.gif) | ![INFER-BENCH 推理监控](./showcase/demo7-inferbench.gif) |
 | [`field04-industrial.html`](./examples/field04-industrial.html) | [`chrono65-layered.html`](./examples/chrono65-layered.html) | [`inferbench-telemetry.html`](./examples/inferbench-telemetry.html) |
 
 ## 控制变量对照
 
-为验证 Grill-me 与 `FRONTEND-SPEC` 门禁的真实增量收益，以下两组对照**严格控制变量**：A 组与 B 组均开启同一套 `gemini-frontend-design` 基础规范并共享完全一致的色盘基调，唯一变量是“编码前是否经过仓库预读、两轮 Grill-me 问询与 `FRONTEND-SPEC` 门禁”。
+为了检验 Grill-me 问询与 `FRONTEND-SPEC` 门禁的实际效果，下面两组测试严格控制了变量：A 组与 B 组开启完全相同的 `gemini-frontend-design` 基础规则并使用同一套色盘，区别仅在于编码前是否经过仓库事实预读、两轮问询与规格确认。
 
-### 案例一：混合诉求消解（CHRONO-65 机械键盘）
+### 案例一：CHRONO-65（混合诉求收敛）
 
-- **问询过程**：[查看两轮真实问询与收敛记录](./showcase/grill-transcript-chrono.png)
-- **对照结果**：A 组因未锁定组合契约，退化为静态俯视图 + 三张纯文字轴体卡；B 组锁定 `layered` 后在同一骨架内实现五层滚轮拆解与实时力程曲线联动。
+- 问询与收敛记录：[`showcase/grill-transcript-chrono.png`](./showcase/grill-transcript-chrono.png)
+- 结果对比：A 组因未提前确定组合方式，退化为上方静态俯视图加下方三张文字参数卡；B 组锁定 `layered` 组合契约后，在同一套骨架内完成了五层声学内胆滚轮拆解与实时力程曲线的联动。
 
-![CHRONO-65 控制变量 A/B 对照](./showcase/compare-chrono65.png)
+![CHRONO-65 控制变量对照](./showcase/compare-chrono65.png)
 
-### 案例二：仓库事实预读重构监控台（INFER-BENCH）
+### 案例二：INFER-BENCH（仓库事实预读）
 
-- **问询过程**：[查看仓库事实预读与两轮问询记录](./showcase/grill-transcript-infer.png)
-- **对照结果**：A 组因未预读后端接口，输出通用概览横幅 + 总显存进度条 + 单轨折线；B 组预读 `PagedAttention` 与 `Logprobs` 并获批 `12px` 等宽遥测豁免后，直出 256 块物理显存矩阵与双轨波形。
+- 问询与收敛记录：[`showcase/grill-transcript-infer.png`](./showcase/grill-transcript-infer.png)
+- 结果对比：A 组因未读取后端遥测结构，输出了通用概览横幅、显存总百分比进度条和单轨折线；B 组在预读 `PagedAttention` 与 `Logprobs` 字段并获批 `12px` 等宽字号豁免后，直接映射为 256 块物理显存矩阵与双轨波形。
 
-![INFER-BENCH 控制变量 A/B 对照](./showcase/compare-inferbench.png)
+![INFER-BENCH 控制变量对照](./showcase/compare-inferbench.png)
 
-## 工作原理
+## 执行流程
 
-完整执行链路分为四个强制阶段：
+`SKILL.md` 采用渐进加载结构，入口文件负责主流程编排，详细规则拆放在 `references/` 中按阶段读取：
 
-1. **Stage 0 · Repo Fact Pre-Read（静默事实预读）** — 扫描依赖、样式令牌、字体管线与领域数据字段，不拿客观事实反问用户。
-2. **Stage 1 · Grill-me Frontier Interview（前沿决策树）** — 分 1–2 轮呈现无阻塞的高影响选项（首选项附 `(Recommended)`），对模糊回答追问一次并锁定组合契约。
-3. **Stage 2 · `FRONTEND-SPEC` Hard Stop Gate（五维规格门禁）** — 编译输出色彩、排印、几何边界、空间归属与动效分镜契约，获人工确认后解锁编码。
-4. **Stage 3 · Code & Visual Audit（实现与渲染验收）** — 按锁定原语实现页面与交互动效，并通过桌面端（首屏 + 滚动关键帧）与移动端（`390×844`）截图检查文字裁切与对比度。
+1. **Stage 0 · 仓库事实预读**：静默检查项目框架、样式变量、字体配置与真实业务数据结构，区分“客观事实”与“主观取舍”。
+2. **Stage 1 · Grill-me 前沿问询**：按依赖关系分 1 到 2 轮提出无阻塞的高影响选项，每项给出基于项目事实的推荐值；遇到模糊的多风格合并诉求时追问一次，锁定具体组合模式。
+3. **Stage 2 · `FRONTEND-SPEC` 门禁**：将确认结果整理为包含布局架构、色彩对比度、排印阶梯、几何边界与动效分镜的 YAML 规格书，经人工确认后再进入代码编写。
+4. **Stage 3 · 编码与多视口验收**：严格复用 `:root` 令牌实现页面，并分别在桌面端（首屏及滚动关键帧）与移动端（`390×844`）进行渲染检查，修正文字裁切或对比度问题。
 
-## 设计原语与门禁
+## 规范模块
 
-| 维度 | 核心规则 | 对应参考文档 |
+| 模块 | 主要内容 | 文件路径 |
 | --- | --- | --- |
-| **多风格组合契约** | `shared` / `switched` / `layered` / `split` 四选一，禁止无规则混拼 | [`references/grill-protocol.md`](./references/grill-protocol.md) |
-| **五维 SPEC 门禁** | YAML 契约涵盖 `repo_facts`、`architecture`、`color`、`typography`、`geometry`、`motion` | [`references/frontend-spec-template.yaml`](./references/frontend-spec-template.yaml) |
-| **几何表面一致性锁** | 圆角族三选一（`0px` / `6·10px` / `16·999px`）+ 边界语法三选一 + 原型豁免 | [`references/surface-geometry-lock.md`](./references/surface-geometry-lock.md) |
-| **滚轮与物理动效** | `320vh–420vh` 锁屏舞台、阻尼 `rAF` 插值、物理分段关键帧与 `reduced-motion` 回退 | [`references/motion-choreography.md`](./references/motion-choreography.md) |
+| 问询与组合协议 | 事实与决策分离原则、前沿问询节奏、`shared / switched / layered / split` 组合规则 | [`references/grill-protocol.md`](./references/grill-protocol.md) |
+| 前端规格门禁模板 | 五维设计原语 YAML 模板，作为编码前的确认契约 | [`references/frontend-spec-template.yaml`](./references/frontend-spec-template.yaml) |
+| 几何与表面一致性锁 | 三选一圆角族、三选一边界语法、控制台等宽与紧凑字号豁免、参考图令牌提取 | [`references/surface-geometry-lock.md`](./references/surface-geometry-lock.md) |
+| 滚轮与物理动效规范 | `320vh–420vh` 锁屏轨道、阻尼 `rAF` 插值、物理关键帧映射与 `reduced-motion` 兼容 | [`references/motion-choreography.md`](./references/motion-choreography.md) |
 
 ## 目录结构
 
 ```text
 gemini-frontend-design-pro/
-├── SKILL.md                              # Agent Skill 渐进加载主入口
+├── SKILL.md                              # Skill 主入口与四阶段流程
 ├── README.md                             # 简体中文说明文档
 ├── README.en.md                          # English README
-├── LICENSE                               # Apache-2.0 开源协议
-├── NOTICE                                # 上游 Google Gemini 归属声明
+├── LICENSE                               # Apache-2.0 协议
+├── NOTICE                                # 上游归属声明
 ├── references/
-│   ├── grill-protocol.md                 # 仓库预读与 Grill-me 决策树协议
-│   ├── frontend-spec-template.yaml       # 五维 FRONTEND-SPEC 硬门禁模板
-│   ├── surface-geometry-lock.md          # 圆角族、边界语法与风格原型豁免
-│   └── motion-choreography.md            # 锁屏滚轮分镜与三维物理动效规范
-├── examples/                             # 7 个零依赖可运行 HTML 交互示例
-└── showcase/                             # 流程架构图、问询记录、A/B 对照与交互动图
+│   ├── grill-protocol.md                 # 仓库预读与 Grill-me 问询协议
+│   ├── frontend-spec-template.yaml       # 五维 FRONTEND-SPEC 模板
+│   ├── surface-geometry-lock.md          # 圆角族、边界语法与原型豁免
+│   └── motion-choreography.md            # 滚轮分镜与三维物理动效规范
+├── examples/                             # 7 个零外部依赖的 HTML 交互示例
+└── showcase/                             # 流程图、问询记录、对照图与示例动图
 ```
 
-## 致谢与协议
+## 上游致谢与协议
 
-- 本项目基于 Google Gemini 开源的 [`gemini-frontend-design`](https://github.com/google-gemini/demolab)（v1.0.0, Apache-2.0）进行架构扩展与工程化增强，详见 [`NOTICE`](./NOTICE)。
-- 遵循 [Apache License 2.0](./LICENSE) 开源发布。
+- 本项目基于 Google Gemini 开源的 [`gemini-frontend-design`](https://github.com/google-gemini/demolab)（v1.0.0, Apache-2.0）扩展编写，修改说明见 [`NOTICE`](./NOTICE)。
+- 项目整体采用 [Apache License 2.0](./LICENSE) 开源。
