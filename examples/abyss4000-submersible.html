@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABYSS-4000 · 深海载人潜器下潜控制台</title>
+<style>
+  :root {
+    --surface-0: #090B0E;
+    --surface-1: #11151B;
+    --surface-2: #181E27;
+    --border: rgba(240, 236, 226, 0.09);
+    --border-strong: rgba(240, 236, 226, 0.16);
+    --specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --text-primary: #F0ECE2;
+    --text-muted: #959CA8;
+    --accent: #D4A359;
+    --accent-soft: rgba(212, 163, 89, 0.14);
+    --stress: #E06C4D;
+    --radius-sm: 6px;
+    --radius-lg: 10px;
+    --font-sans: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--surface-0);
+    color: var(--text-primary);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* Single-line top navigation — borderless until scrolled */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    height: 54px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(9, 11, 14, 0.84);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-primary);
+  }
+
+  .brand-mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px rgba(212, 163, 89, 0.24);
+  }
+
+  /* Connected Segmented Control (non-button wall) */
+  .stage-segment {
+    display: inline-flex;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    box-shadow: var(--specular);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 180ms var(--ease), color 180ms var(--ease);
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .seg-btn.active {
+    background: var(--accent);
+    color: #090B0E;
+    font-weight: 600;
+  }
+
+  /* Pinned Scroll Track (380vh) */
+  .scroll-track {
+    position: relative;
+    height: 380vh;
+  }
+
+  .sticky-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 68px 28px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.58fr) minmax(300px, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    box-shadow: var(--specular);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Left 3D Hull + Sonar Stage */
+  .stage-head {
+    padding: 16px 20px 10px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stage-title {
+    font-size: clamp(1.3rem, 2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .depth-readout {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .depth-readout.critical {
+    color: var(--stress);
+  }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: radial-gradient(circle at 46% 42%, #151C26 0%, #0C1016 58%, #090B0E 100%);
+  }
+
+  #hullCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage-foot {
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .progress-rail {
+    flex: 1;
+    max-width: 240px;
+    height: 4px;
+    background: rgba(240, 236, 226, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: background-color 180ms var(--ease);
+  }
+
+  .progress-fill.critical {
+    background: var(--stress);
+  }
+
+  .mono-metric {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Right Telemetry + CTD Panel */
+  .telemetry-panel {
+    padding: 16px 18px;
+    gap: 14px;
+  }
+
+  .phase-block h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin-bottom: 6px;
+  }
+
+  .phase-block p {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    max-width: 65ch;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .metric-cell {
+    background: var(--surface-2);
+    padding: 11px 12px;
+  }
+
+  .metric-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .metric-val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .metric-val.accent { color: var(--accent); }
+  .metric-val.critical { color: var(--stress); }
+
+  .ctd-wrap {
+    flex: 1;
+    min-height: 185px;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  .ctd-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .ctd-legend {
+    display: flex;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  #ctdCanvas {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: block;
+  }
+
+  /* Below-the-Fold Split Ledger (same palette + 1px hairline grammar) */
+  .ledger-section {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 72px 28px 88px;
+  }
+
+  .ledger-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-strong);
+    margin-bottom: 0;
+  }
+
+  .ledger-head h2 {
+    font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .ledger-head p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    max-width: 54ch;
+  }
+
+  .ledger-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ledger-col {
+    padding: 26px 24px 26px 0;
+    border-right: 1px solid var(--border);
+  }
+
+  .ledger-col:nth-child(2),
+  .ledger-col:nth-child(3) {
+    padding-left: 24px;
+  }
+
+  .ledger-col:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .ledger-col h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .spec-row span:first-child {
+    color: var(--text-muted);
+  }
+
+  .spec-row span:last-child {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    text-align: right;
+  }
+
+  footer {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 28px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  /* Responsive Mobile (390x844) */
+  @media (max-width: 900px) {
+    .topbar {
+      padding: 8px 14px;
+      height: auto;
+      min-height: 52px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .stage-segment {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .seg-btn {
+      flex: 1;
+      padding: 5px 4px;
+      font-size: 11px;
+      text-align: center;
+    }
+    .scroll-track {
+      height: 260vh;
+    }
+    .sticky-stage {
+      padding: 90px 14px 12px;
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(250px, 0.95fr) minmax(0, 1.05fr);
+      gap: 10px;
+    }
+    .stage-head {
+      padding: 10px 14px 8px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .stage-title {
+      font-size: 1.05rem;
+    }
+    .depth-readout {
+      font-size: 11.5px;
+    }
+    .stage-foot {
+      padding: 7px 14px;
+      font-size: 11px;
+    }
+    .progress-rail {
+      display: none;
+    }
+    .telemetry-panel {
+      padding: 10px 14px;
+      gap: 8px;
+    }
+    .phase-block h2 {
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+    .phase-block p {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .metric-cell {
+      padding: 7px 10px;
+    }
+    .metric-label {
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+    .metric-val {
+      font-size: 14px;
+    }
+    .ctd-wrap {
+      min-height: 112px;
+      padding-top: 8px;
+    }
+    .ctd-head {
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+    .ledger-section {
+      padding: 44px 14px 56px;
+    }
+    .ledger-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .ledger-grid {
+      grid-template-columns: 1fr;
+    }
+    .ledger-col,
+    .ledger-col:nth-child(2),
+    .ledger-col:nth-child(3) {
+      padding: 20px 0;
+      border-right: none;
+      border-top: 1px solid var(--border);
+    }
+    footer {
+      padding: 0 14px 32px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seg-btn, .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span>ABYSS-4000</span>
+    </div>
+    <div class="stage-segment" role="tablist" aria-label="下潜深度阶段">
+      <button class="seg-btn active" data-p="0.06" role="tab">0m 透光层</button>
+      <button class="seg-btn" data-p="0.44" role="tab">1400m 暮光层</button>
+      <button class="seg-btn" data-p="0.74" role="tab">2800m 午夜层</button>
+      <button class="seg-btn" data-p="0.96" role="tab">4000m 深渊坐底</button>
+    </div>
+  </header>
+
+  <section class="scroll-track" id="scrollTrack">
+    <div class="sticky-stage">
+      <!-- Left 3D Pressure Hull & Active Sonar Canvas -->
+      <div class="panel">
+        <div class="stage-head">
+          <h1 class="stage-title">耐压钛球壳应力剖面与主动声呐</h1>
+          <div class="depth-readout" id="depthReadout">DEPTH 0000 m · 0.1 MPa</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="hullCanvas"></canvas>
+        </div>
+        <div class="stage-foot">
+          <span class="mono-metric" id="yawReadout">YAW 15.0° · CUTAWAY 0%</span>
+          <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+          <span class="mono-metric" id="sonarReadout">SONAR STANDBY</span>
+        </div>
+      </div>
+
+      <!-- Right Telemetry & Live CTD Profile -->
+      <div class="panel telemetry-panel">
+        <div class="phase-block">
+          <h2 id="phaseTitle">透光层入水配平</h2>
+          <p id="phaseDesc">耐压壳体处于完整闭合姿态，表层海水温跃层开始急剧下降，双侧压载水舱完成注水配平。</p>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-cell">
+            <div class="metric-label">当前下潜深度</div>
+            <div class="metric-val accent" id="mDepth">0 m</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">外部静水压力</div>
+            <div class="metric-val" id="mPressure">0.1 MPa</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">球壳径向微压缩</div>
+            <div class="metric-val" id="mCompress">0.00 mm</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">海水温度 / 盐度</div>
+            <div class="metric-val" id="mTempSal">22.4 °C · 35.1</div>
+          </div>
+        </div>
+
+        <div class="ctd-wrap">
+          <div class="ctd-head">
+            <span>温盐深（CTD）实时剖面</span>
+            <div class="ctd-legend">
+              <span><i class="legend-dot" style="background:#D4A359"></i>温度 °C</span>
+              <span><i class="legend-dot" style="background:#7FA8C9"></i>声速 m/s</span>
+            </div>
+          </div>
+          <canvas id="ctdCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Below-the-fold Split Ledger -->
+  <section class="ledger-section">
+    <div class="ledger-head">
+      <h2>工程耐压与声学任务规格</h2>
+      <p>全页共享同一套深色钛金属色盘与 1px 结构细线，滚轮完成 4,000 米坐底叙事后直接交接至工程账本。</p>
+    </div>
+
+    <div class="ledger-grid">
+      <div class="ledger-col">
+        <h3>Ti-6Al-4V 耐压球壳</h3>
+        <div class="spec-row"><span>球壳内径</span><span>2,100 mm</span></div>
+        <div class="spec-row"><span>名义壁厚</span><span>72.0 mm</span></div>
+        <div class="spec-row"><span>设计工作水压</span><span>40.3 MPa</span></div>
+        <div class="spec-row"><span>安全屈服系数</span><span>1.52 ×</span></div>
+      </div>
+
+      <div class="ledger-col">
+        <h3>主动声呐与测绘阵列</h3>
+        <div class="spec-row"><span>多波束工作频段</span><span>120 kHz</span></div>
+        <div class="spec-row"><span>单次扇形覆盖角</span><span>120°</span></div>
+        <div class="spec-row"><span>底质地形分辨率</span><span>0.18 m</span></div>
+        <div class="spec-row"><span>温盐深采样率</span><span>16 Hz</span></div>
+      </div>
+
+      <div class="ledger-col">
+        <h3>浮力配平与维生系统</h3>
+        <div class="spec-row"><span>固体浮力材料密度</span><span>0.54 g/cm³</span></div>
+        <div class="spec-row"><span>最大下潜速度</span><span>42 m/min</span></div>
+        <div class="spec-row"><span>额定载员</span><span>3 人</span></div>
+        <div class="spec-row"><span>常规 / 应急维生</span><span>12 h / 72 h</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>ABYSS-4000 · Deep-Sea Submersible Telemetry Console</span>
+    <span class="mono-metric">TI-6AL-4V · 4,000 M RATED · 40.3 MPA</span>
+  </footer>
+
+<script>
+(() => {
+  const hullCanvas = document.getElementById('hullCanvas');
+  const hctx = hullCanvas.getContext('2d');
+  const ctdCanvas = document.getElementById('ctdCanvas');
+  const cctx = ctdCanvas.getContext('2d');
+  const scrollTrack = document.getElementById('scrollTrack');
+
+  const els = {
+    depthReadout: document.getElementById('depthReadout'),
+    yawReadout: document.getElementById('yawReadout'),
+    sonarReadout: document.getElementById('sonarReadout'),
+    progressFill: document.getElementById('progressFill'),
+    phaseTitle: document.getElementById('phaseTitle'),
+    phaseDesc: document.getElementById('phaseDesc'),
+    mDepth: document.getElementById('mDepth'),
+    mPressure: document.getElementById('mPressure'),
+    mCompress: document.getElementById('mCompress'),
+    mTempSal: document.getElementById('mTempSal'),
+    segBtns: Array.from(document.querySelectorAll('.seg-btn')),
+  };
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let targetP = 0;
+  let currentP = 0;
+  let manualOverride = false;
+  let timeSec = 0;
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smoothstep(e0, e1, x) {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  // Real oceanography approximations (0m -> 4000m)
+  function getTempC(depth) {
+    // Sharp thermocline between 150m and 950m
+    return 1.35 + 21.05 / (1 + Math.pow(depth / 460, 2.35));
+  }
+  function getSalinity(depth) {
+    return 35.12 - 0.62 * smoothstep(200, 1100, depth) + 0.18 * smoothstep(1400, 3800, depth);
+  }
+  function getSoundSpeed(depth) {
+    // SOFAR minimum around 1000m, rising with pressure below
+    const T = getTempC(depth);
+    return 1449.2 + 4.6 * T - 0.055 * T * T + 0.016 * depth;
+  }
+
+  function resizeCanvas(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(10, Math.round(rect.width));
+    const h = Math.max(10, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    return { w, h, dpr };
+  }
+
+  // 3D rotation helper
+  function project3D(x, y, z, yaw, pitch, cx, cy, scale) {
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+    const x1 = x * cyaw - z * syaw;
+    const z1 = x * syaw + z * cyaw;
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+    const fov = 4.6;
+    const persp = fov / (fov - z2 * 0.42);
+    return {
+      x: cx + x1 * scale * persp,
+      y: cy + y2 * scale * persp,
+      z: z2,
+      persp
+    };
+  }
+
+  function drawHullAndSonar(p) {
+    const { w, h, dpr } = resizeCanvas(hullCanvas);
+    hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    hctx.clearRect(0, 0, w, h);
+
+    const depth = p * 4000;
+    const pressure = 0.1 + depth * 0.01005;
+    const yawDeg = lerp(15, 58, smoothstep(0.22, 0.72, p));
+    const yaw = (yawDeg * Math.PI) / 180;
+    const pitch = lerp(0.14, 0.28, smoothstep(0.0, 0.65, p));
+    const cutaway = smoothstep(0.26, 0.64, p);
+    const sonarPower = smoothstep(0.56, 0.84, p);
+    const criticalT = smoothstep(0.78, 0.96, p);
+
+    const accentHex = criticalT > 0.45 ? '#E06C4D' : '#D4A359';
+    const accentRgb = criticalT > 0.45 ? '224,108,77' : '212,163,89';
+
+    // Subtle depth grid & left bathymetry ruler
+    hctx.strokeStyle = 'rgba(240,236,226,0.045)';
+    hctx.lineWidth = 1;
+    const step = 44;
+    for (let x = 56; x < w; x += step) {
+      hctx.beginPath(); hctx.moveTo(x, 0); hctx.lineTo(x, h); hctx.stroke();
+    }
+    for (let y = 24; y < h; y += step) {
+      hctx.beginPath(); hctx.moveTo(56, y); hctx.lineTo(w, y); hctx.stroke();
+    }
+
+    // Left depth ruler
+    hctx.fillStyle = 'rgba(149,156,168,0.65)';
+    hctx.font = '11px "JetBrains Mono", Consolas, monospace';
+    hctx.textAlign = 'right';
+    const rulerTop = 28;
+    const rulerBot = h - 24;
+    hctx.strokeStyle = 'rgba(240,236,226,0.12)';
+    hctx.beginPath();
+    hctx.moveTo(48, rulerTop);
+    hctx.lineTo(48, rulerBot);
+    hctx.stroke();
+    for (let d = 0; d <= 4000; d += 1000) {
+      const ry = lerp(rulerTop, rulerBot, d / 4000);
+      hctx.beginPath(); hctx.moveTo(43, ry); hctx.lineTo(48, ry); hctx.stroke();
+      hctx.fillText(d + 'm', 39, ry + 3.5);
+    }
+    const markerY = lerp(rulerTop, rulerBot, p);
+    hctx.fillStyle = accentHex;
+    hctx.beginPath();
+    hctx.moveTo(48, markerY);
+    hctx.lineTo(54, markerY - 4);
+    hctx.lineTo(54, markerY + 4);
+    hctx.closePath();
+    hctx.fill();
+
+    // Main sphere center — shifted slightly left-up to leave safe margin for seabed & right callouts
+    const cx = w * 0.45;
+    const cy = h * (sonarPower > 0.05 ? lerp(0.47, 0.39, sonarPower) : 0.47);
+    const baseR = Math.min(w * 0.24, h * 0.30);
+    // Physical micro-compression exaggeration for clarity
+    const R = baseR * (1 - 0.032 * smoothstep(0.25, 1, p));
+
+    // Active sonar beam & 3D seabed ridge (62% -> 100%)
+    if (sonarPower > 0.01) {
+      const sweepAngle = Math.sin(timeSec * 1.45) * 0.44;
+      const beamOriginY = cy + R * 0.88;
+      const seaY = h - 38;
+
+      // Translucent sonar cone
+      const grad = hctx.createLinearGradient(cx, beamOriginY, cx, seaY);
+      grad.addColorStop(0, `rgba(${accentRgb},${0.22 * sonarPower})`);
+      grad.addColorStop(1, `rgba(${accentRgb},${0.02 * sonarPower})`);
+      hctx.fillStyle = grad;
+      hctx.beginPath();
+      hctx.moveTo(cx, beamOriginY);
+      const spread = Math.min(w * 0.36, 220);
+      hctx.lineTo(cx - spread, seaY + 12);
+      hctx.lineTo(cx + spread, seaY + 12);
+      hctx.closePath();
+      hctx.fill();
+
+      // Sweeping active ping ray
+      const hitX = cx + Math.sin(sweepAngle) * spread * 0.85;
+      hctx.strokeStyle = `rgba(${accentRgb},${0.78 * sonarPower})`;
+      hctx.lineWidth = 1.5;
+      hctx.beginPath();
+      hctx.moveTo(cx, beamOriginY);
+      hctx.lineTo(hitX, seaY - 12);
+      hctx.stroke();
+
+      // Bathymetric seabed contour lines
+      for (let layer = 0; layer < 3; layer++) {
+        hctx.beginPath();
+        const yOff = seaY - layer * 10;
+        for (let sx = 72; sx <= w - 24; sx += 8) {
+          const nx = (sx - cx) / 95;
+          const ridge =
+            Math.sin(nx * 1.9 + layer * 0.7) * 14 +
+            Math.cos(nx * 4.2 - layer) * 5 +
+            Math.exp(-Math.pow(nx - 0.55, 2) * 3.5) * -22; // hydrothermal chimney
+          const py = yOff + ridge * sonarPower;
+          if (sx === 72) hctx.moveTo(sx, py);
+          else hctx.lineTo(sx, py);
+        }
+        hctx.strokeStyle = layer === 0
+          ? `rgba(${accentRgb},${0.65 * sonarPower})`
+          : `rgba(240,236,226,${(0.18 - layer * 0.05) * sonarPower})`;
+        hctx.lineWidth = layer === 0 ? 1.4 : 1;
+        hctx.stroke();
+      }
+
+      // Echo hit ring on seabed
+      const nxHit = (hitX - cx) / 95;
+      const hitY = seaY + (Math.sin(nxHit * 1.9) * 14 + Math.cos(nxHit * 4.2) * 5 + Math.exp(-Math.pow(nxHit - 0.55, 2) * 3.5) * -22) * sonarPower;
+      hctx.beginPath();
+      hctx.arc(hitX, hitY, 4 + (timeSec * 12) % 10, 0, Math.PI * 2);
+      hctx.strokeStyle = `rgba(${accentRgb},${0.6 * sonarPower * (1 - ((timeSec * 12) % 10) / 10)})`;
+      hctx.lineWidth = 1.2;
+      hctx.stroke();
+    }
+
+    // Outer hydrostatic pressure compression halo
+    if (p > 0.15) {
+      const haloR = R * 1.24;
+      hctx.strokeStyle = `rgba(${accentRgb},${0.16 + 0.25 * p})`;
+      hctx.setLineDash([4, 5]);
+      hctx.lineWidth = 1;
+      hctx.beginPath();
+      hctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+      hctx.stroke();
+      hctx.setLineDash([]);
+
+      // 8 inward hydrostatic force arrows around hull
+      const arrowCount = 8;
+      for (let i = 0; i < arrowCount; i++) {
+        const a = (i / arrowCount) * Math.PI * 2 + yaw * 0.25;
+        const rOut = haloR + 10;
+        const rIn = R * 1.09;
+        const x1 = cx + Math.cos(a) * rOut;
+        const y1 = cy + Math.sin(a) * rOut;
+        const x2 = cx + Math.cos(a) * rIn;
+        const y2 = cy + Math.sin(a) * rIn;
+        hctx.strokeStyle = `rgba(${accentRgb},${0.28 + 0.42 * p})`;
+        hctx.lineWidth = 1.2;
+        hctx.beginPath(); hctx.moveTo(x1, y1); hctx.lineTo(x2, y2); hctx.stroke();
+      }
+    }
+
+    // Draw 3D Titanium Sphere Wireframe + Cutaway Interior
+    // 1. Inner Core (visible when cutaway > 0)
+    if (cutaway > 0.02) {
+      const innerR = R * 0.78;
+      const coreGrad = hctx.createRadialGradient(cx - innerR * 0.25, cy - innerR * 0.25, innerR * 0.1, cx, cy, innerR);
+      coreGrad.addColorStop(0, `rgba(${accentRgb},${0.26 * cutaway})`);
+      coreGrad.addColorStop(0.65, `rgba(24,30,39,${0.88 * cutaway})`);
+      coreGrad.addColorStop(1, `rgba(9,11,14,${0.95 * cutaway})`);
+      hctx.fillStyle = coreGrad;
+      hctx.beginPath();
+      hctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      hctx.fill();
+
+      // Inner structural stress rings
+      for (let ring = -1; ring <= 1; ring++) {
+        hctx.beginPath();
+        for (let t = 0; t <= 48; t++) {
+          const a = (t / 48) * Math.PI * 2;
+          const pt = project3D(Math.cos(a) * 0.78, ring * 0.34, Math.sin(a) * 0.78, yaw, pitch, cx, cy, R);
+          if (t === 0) hctx.moveTo(pt.x, pt.y);
+          else hctx.lineTo(pt.x, pt.y);
+        }
+        hctx.strokeStyle = `rgba(${accentRgb},${(0.35 + 0.45 * criticalT) * cutaway})`;
+        hctx.lineWidth = 1.3;
+        hctx.stroke();
+      }
+    }
+
+    // 2. Outer Titanium Shell (shaded sphere)
+    const shellGrad = hctx.createRadialGradient(cx - R * 0.32, cy - R * 0.34, R * 0.12, cx, cy, R);
+    shellGrad.addColorStop(0, '#323A47');
+    shellGrad.addColorStop(0.55, '#191F29');
+    shellGrad.addColorStop(1, '#0B0E13');
+
+    hctx.save();
+    hctx.beginPath();
+    if (cutaway > 0.02) {
+      // Clip away front-right wedge progressively as cutaway increases
+      const cutAngle = lerp(0, Math.PI * 0.62, cutaway);
+      hctx.moveTo(cx, cy);
+      hctx.arc(cx, cy, R, cutAngle * 0.35, Math.PI * 2 - cutAngle * 0.65);
+      hctx.closePath();
+    } else {
+      hctx.arc(cx, cy, R, 0, Math.PI * 2);
+    }
+    hctx.fillStyle = shellGrad;
+    hctx.fill();
+    hctx.strokeStyle = 'rgba(240,236,226,0.28)';
+    hctx.lineWidth = 1.4;
+    hctx.stroke();
+    hctx.restore();
+
+    // 3. 3D Latitude & Longitude Ti-6Al-4V Seam Lines
+    const latSteps = [-0.62, -0.31, 0, 0.31, 0.62];
+    latSteps.forEach((ly) => {
+      const lr = Math.sqrt(Math.max(0, 1 - ly * ly));
+      hctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 60; i++) {
+        const a = (i / 60) * Math.PI * 2;
+        // Skip front-right cutaway zone
+        if (cutaway > 0.15 && a < 1.15 * cutaway && a > -0.2) {
+          started = false;
+          continue;
+        }
+        const pt = project3D(Math.cos(a) * lr, ly, Math.sin(a) * lr, yaw, pitch, cx, cy, R);
+        if (pt.z < -0.15) { started = false; continue; }
+        if (!started) { hctx.moveTo(pt.x, pt.y); started = true; }
+        else hctx.lineTo(pt.x, pt.y);
+      }
+      hctx.strokeStyle = 'rgba(240,236,226,0.13)';
+      hctx.lineWidth = 1;
+      hctx.stroke();
+    });
+
+    // Cutaway Titanium Wall Thickness Cross-Section Arc (72mm wall highlight)
+    if (cutaway > 0.08) {
+      const cutAngle = lerp(0, Math.PI * 0.62, cutaway);
+      const a1 = cutAngle * 0.35;
+      const a2 = -cutAngle * 0.65;
+      [a1, a2].forEach((ang) => {
+        hctx.beginPath();
+        hctx.moveTo(cx + Math.cos(ang) * R * 0.78, cy + Math.sin(ang) * R * 0.78);
+        hctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+        hctx.strokeStyle = accentHex;
+        hctx.lineWidth = 2.4;
+        hctx.stroke();
+      });
+    }
+
+    // Main Acrylic Observation Viewport (front cone)
+    const vp = project3D(0.18, 0.08, 0.96, yaw, pitch, cx, cy, R);
+    if (vp.z > 0) {
+      const vpR = R * 0.21 * vp.persp;
+      hctx.beginPath();
+      hctx.arc(vp.x, vp.y, vpR, 0, Math.PI * 2);
+      hctx.fillStyle = '#0D131C';
+      hctx.fill();
+      hctx.strokeStyle = accentHex;
+      hctx.lineWidth = 2;
+      hctx.stroke();
+
+      hctx.beginPath();
+      hctx.arc(vp.x - vpR * 0.26, vp.y - vpR * 0.26, vpR * 0.22, 0, Math.PI * 2);
+      hctx.fillStyle = 'rgba(240,236,226,0.22)';
+      hctx.fill();
+    }
+
+    // Safe Right-Side Engineering Leader Callouts (clamped inside canvas width)
+    const labelX = Math.min(w - 14, cx + R * 1.38 + 96);
+    const drawCallout = (anchorX, anchorY, tx, ty, text, alpha) => {
+      if (alpha <= 0.02) return;
+      hctx.save();
+      hctx.globalAlpha = alpha;
+      hctx.strokeStyle = `rgba(${accentRgb},0.75)`;
+      hctx.lineWidth = 1;
+      hctx.beginPath();
+      hctx.moveTo(anchorX, anchorY);
+      hctx.lineTo(tx - 6, ty);
+      hctx.stroke();
+
+      hctx.fillStyle = accentHex;
+      hctx.beginPath();
+      hctx.arc(anchorX, anchorY, 2.5, 0, Math.PI * 2);
+      hctx.fill();
+
+      hctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+      hctx.fillStyle = '#F0ECE2';
+      hctx.textAlign = 'left';
+      const textW = hctx.measureText(text).width;
+      const drawX = Math.min(tx, w - textW - 12);
+      hctx.fillText(text, drawX, ty + 4);
+      hctx.restore();
+    };
+
+    drawCallout(cx + R * 0.65, cy - R * 0.72, cx + R * 1.15, cy - R * 0.85, 'Ti-6Al-4V 72mm 耐压壁', smoothstep(0.18, 0.36, p));
+    drawCallout(cx + R * 0.56, cy - R * 0.12, cx + R * 1.15, cy - R * 0.12, '内胆等效应力环', smoothstep(0.36, 0.56, p));
+    drawCallout(cx + R * 0.35, cy + R * 0.76, cx + R * 1.15, cy + R * 0.74, '120kHz 主动声呐阵列', smoothstep(0.60, 0.78, p));
+  }
+
+  function drawCTD(p) {
+    const { w, h, dpr } = resizeCanvas(ctdCanvas);
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cctx.clearRect(0, 0, w, h);
+
+    const padL = 38, padR = 14, padT = 10, padB = 22;
+    const gw = Math.max(20, w - padL - padR);
+    const gh = Math.max(20, h - padT - padB);
+
+    // Grid lines
+    cctx.strokeStyle = 'rgba(240,236,226,0.07)';
+    cctx.lineWidth = 1;
+    cctx.font = '11px "JetBrains Mono", Consolas, monospace';
+    cctx.fillStyle = '#959CA8';
+    cctx.textAlign = 'right';
+
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (gh * i) / 4;
+      cctx.beginPath(); cctx.moveTo(padL, y); cctx.lineTo(padL + gw, y); cctx.stroke();
+      cctx.fillText((i * 1000) + 'm', padL - 6, y + 3.5);
+    }
+
+    // Temperature curve (0 -> 25 °C)
+    cctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const frac = i / 80;
+      const d = frac * 4000;
+      const t = getTempC(d);
+      const x = padL + (t / 25) * gw;
+      const y = padT + frac * gh;
+      if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+    }
+    cctx.strokeStyle = '#D4A359';
+    cctx.lineWidth = 2;
+    cctx.stroke();
+
+    // Sound velocity curve (1470 -> 1545 m/s)
+    cctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const frac = i / 80;
+      const d = frac * 4000;
+      const sv = getSoundSpeed(d);
+      const x = padL + clamp((sv - 1470) / 75, 0, 1) * gw;
+      const y = padT + frac * gh;
+      if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+    }
+    cctx.strokeStyle = '#7FA8C9';
+    cctx.lineWidth = 1.6;
+    cctx.stroke();
+
+    // Live depth horizontal cursor
+    const curY = padT + p * gh;
+    const curDepth = p * 4000;
+    const curT = getTempC(curDepth);
+    const curSV = getSoundSpeed(curDepth);
+
+    cctx.strokeStyle = 'rgba(240,236,226,0.38)';
+    cctx.setLineDash([3, 3]);
+    cctx.beginPath(); cctx.moveTo(padL, curY); cctx.lineTo(padL + gw, curY); cctx.stroke();
+    cctx.setLineDash([]);
+
+    // Active dots
+    const tx = padL + (curT / 25) * gw;
+    cctx.fillStyle = '#D4A359';
+    cctx.beginPath(); cctx.arc(tx, curY, 4, 0, Math.PI * 2); cctx.fill();
+
+    const svx = padL + clamp((curSV - 1470) / 75, 0, 1) * gw;
+    cctx.fillStyle = '#7FA8C9';
+    cctx.beginPath(); cctx.arc(svx, curY, 3.5, 0, Math.PI * 2); cctx.fill();
+
+    // Bottom axis labels
+    cctx.textAlign = 'left';
+    cctx.fillStyle = '#959CA8';
+    cctx.fillText('0 °C', padL, h - 5);
+    cctx.textAlign = 'right';
+    cctx.fillText('25 °C / 1545 m/s', padL + gw, h - 5);
+  }
+
+  function updateReadouts(p) {
+    const depth = Math.round(p * 4000);
+    const pressure = (0.1 + depth * 0.01005).toFixed(1);
+    const compress = (depth / 4000 * 2.42).toFixed(2);
+    const temp = getTempC(depth).toFixed(1);
+    const sal = getSalinity(depth).toFixed(1);
+    const yawDeg = lerp(15, 58, smoothstep(0.22, 0.72, p)).toFixed(1);
+    const cutPct = Math.round(smoothstep(0.26, 0.64, p) * 100);
+    const isCritical = depth >= 3200;
+
+    els.depthReadout.textContent = `DEPTH ${String(depth).padStart(4, '0')} m · ${pressure} MPa`;
+    els.depthReadout.classList.toggle('critical', isCritical);
+    els.progressFill.style.width = `${(p * 100).toFixed(1)}%`;
+    els.progressFill.classList.toggle('critical', isCritical);
+    els.yawReadout.textContent = `YAW ${yawDeg}° · CUTAWAY ${cutPct}%`;
+    els.sonarReadout.textContent = p > 0.56 ? `SONAR 120 kHz · LOCK` : 'SONAR STANDBY';
+
+    els.mDepth.textContent = `${depth.toLocaleString()} m`;
+    els.mPressure.textContent = `${pressure} MPa`;
+    els.mCompress.textContent = `-${compress} mm`;
+    els.mCompress.classList.toggle('critical', isCritical);
+    els.mTempSal.textContent = `${temp} °C · ${sal}`;
+
+    let idx = 0;
+    if (p < 0.28) {
+      idx = 0;
+      els.phaseTitle.textContent = '透光层入水配平（0–800 m）';
+      els.phaseDesc.textContent = '耐压钛球壳保持完整闭合姿态，表层海水温跃层开始急剧下降，压载水舱完成注水配平。';
+    } else if (p < 0.62) {
+      idx = 1;
+      els.phaseTitle.textContent = '暮光层半剖与应力监测（800–2,400 m）';
+      els.phaseDesc.textContent = '球壳沿子午线三维偏航旋转并展开 72mm 钛合金壁厚剖面，声速曲线进入 SOFAR 极小值通道。';
+    } else if (p < 0.85) {
+      idx = 2;
+      els.phaseTitle.textContent = '午夜层主动声呐扫描（2,400–3,600 m）';
+      els.phaseDesc.textContent = '120kHz 多波束声呐扇形扫过海底热液地形，外部静水压突破 30 MPa，内胆等效应力环同步加载。';
+    } else {
+      idx = 3;
+      els.phaseTitle.textContent = '深渊坐底与临界稳态（3,600–4,000 m）';
+      els.phaseDesc.textContent = '抵达 4,000 米设计深渊，外部水压达 40.3 MPa，球壳径向弹性微压缩稳定在 -2.42 mm 以内。';
+    }
+    els.segBtns.forEach((btn, i) => btn.classList.toggle('active', i === idx));
+  }
+
+  function computeScrollProgress() {
+    const rect = scrollTrack.getBoundingClientRect();
+    const scrollable = Math.max(1, rect.height - window.innerHeight);
+    return clamp(-rect.top / scrollable, 0, 1);
+  }
+
+  window.addEventListener('scroll', () => {
+    manualOverride = false;
+    targetP = computeScrollProgress();
+  }, { passive: true });
+
+  els.segBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = parseFloat(btn.dataset.p);
+      const rect = scrollTrack.getBoundingClientRect();
+      const trackTop = window.scrollY + rect.top;
+      const scrollable = Math.max(1, rect.height - window.innerHeight);
+      window.scrollTo({
+        top: Math.round(trackTop + p * scrollable),
+        behavior: reducedMotion ? 'auto' : 'smooth'
+      });
+    });
+  });
+
+  // Deterministic verification hook
+  window.setScrollProgress = (p) => {
+    manualOverride = true;
+    targetP = clamp(p, 0, 1);
+    currentP = targetP;
+    updateReadouts(currentP);
+    drawHullAndSonar(currentP);
+    drawCTD(currentP);
+  };
+
+  function tick() {
+    timeSec += 0.016;
+    if (!manualOverride) {
+      if (reducedMotion) currentP = targetP;
+      else currentP += (targetP - currentP) * 0.14;
+    }
+    updateReadouts(currentP);
+    drawHullAndSonar(currentP);
+    drawCTD(currentP);
+    requestAnimationFrame(tick);
+  }
+
+  targetP = computeScrollProgress();
+  currentP = targetP;
+  tick();
+})();
+</script>
+</body>
+</html>

@@ -42,7 +42,7 @@ git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.clau
 
 ### 2. 本地运行内置交互示例
 
-`examples/` 下提供 6 个**零外部依赖**的单文件交互页面，直接用浏览器双击打开或通过本地静态服务访问即可体验滚轮拆解、实时曲线与遥测联动：
+`examples/` 下提供 7 个**零外部依赖**的单文件交互页面，直接用浏览器双击打开或通过本地静态服务访问即可体验滚轮拆解、实时曲线与遥测联动：
 
 ```bash
 cd gemini-frontend-design-pro
@@ -61,7 +61,13 @@ npx serve examples
 
 ## 效果展示
 
-以下 6 个示例均基于本 Skill 的设计原语与滚轮动效编排规范生成，源码位于 [`examples/`](./examples/)：
+以下 7 个示例均基于本 Skill 的设计原语与滚轮动效编排规范生成，源码位于 [`examples/`](./examples/)：
+
+### 新增完整流程实测：ABYSS-4000 深海载人潜器下潜控制台
+
+经完整 **Stage 0 预读 → Stage 1 Grill-me → Stage 2 `FRONTEND-SPEC` 门禁 → Stage 3 桌面/移动双视口验收** 生成：`380vh` 锁屏滚轮驱动 `0m → 4000m` 下潜，联动 Ti-6Al-4V 耐压球壳半剖应力环、120kHz 主动声呐海底扫描、温盐深（CTD）与 SOFAR 声速剖面，滚到底部自然交接至同色盘 `1px` 工程规格账本（[`abyss4000-submersible.html`](./examples/abyss4000-submersible.html)）。
+
+![ABYSS-4000 深海载人潜器下潜控制台](./showcase/demo8-abyss4000.gif)
 
 | 光学硬件三维锁屏叙事 | 零 Hero 瑞士建筑光影 | 精密 DevTool 拓扑→球体 |
 | --- | --- | --- |
@@ -125,7 +131,7 @@ gemini-frontend-design-pro/
 │   ├── frontend-spec-template.yaml       # 五维 FRONTEND-SPEC 硬门禁模板
 │   ├── surface-geometry-lock.md          # 圆角族、边界语法与风格原型豁免
 │   └── motion-choreography.md            # 锁屏滚轮分镜与三维物理动效规范
-├── examples/                             # 6 个零依赖可运行 HTML 交互示例
+├── examples/                             # 7 个零依赖可运行 HTML 交互示例
 └── showcase/                             # 流程架构图、问询记录、A/B 对照与交互动图
 ```
 

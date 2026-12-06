@@ -33,7 +33,7 @@ git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.agen
 git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.claude/skills/gemini-frontend-design-pro
 ```
 
-Preview the 6 zero-dependency interactive demos locally:
+Preview the 7 zero-dependency interactive demos locally:
 
 ```bash
 cd gemini-frontend-design-pro
@@ -41,6 +41,12 @@ npx serve examples
 ```
 
 ## Showcase
+
+### Latest Full-Pipeline Demo: ABYSS-4000 Deep-Sea Submersible Console
+
+Built end-to-end via **Stage 0 Pre-Read → Stage 1 Grill-me → Stage 2 `FRONTEND-SPEC` Gate → Stage 3 Desktop & Mobile Visual Audit**: a `380vh` pinned scroll descent (`0m → 4000m`) driving a 3D Ti-6Al-4V cutaway pressure hull, 120kHz active sonar bathymetry sweep, and live CTD/SOFAR profile, handing off to a hairline engineering ledger ([`abyss4000-submersible.html`](./examples/abyss4000-submersible.html)).
+
+![ABYSS-4000](./showcase/demo8-abyss4000.gif)
 
 | Optical 3D Scroll Launch | Zero-Hero Swiss Architecture | Precision DevTool Morph |
 | --- | --- | --- |
