@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MONOLITH — 建筑、光影与空间剖面数字头版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f6f6f3;
+      --bg-surface: #ffffff;
+      --text-primary: #111111;
+      --text-muted: #555550;
+      --accent: #c83e2b;
+      --border: #d8d7d0;
+      --border-strong: #111111;
+
+      --font-serif: "Noto Serif SC", Georgia, serif;
+      --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+      /* Strict 3-size body discipline */
+      --text-heading: 1.5rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    body {
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Zero marketing hero: opens immediately into Swiss editorial masthead + frontpage */
+    .masthead {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px clamp(18px, 3.5vw, 40px) 0;
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border-strong);
+      gap: 16px;
+    }
+
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .edition-meta {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .section-tabs {
+      display: flex;
+      gap: 28px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-tabs a,
+    .section-tabs button {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 4px 0 6px;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .section-tabs .active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Opening 7:5 Swiss Grid */
+    .frontpage {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px clamp(18px, 3.5vw, 40px) 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 32px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .lead-story {
+      padding-right: 32px;
+      border-right: 1px solid var(--border);
+    }
+
+    .photo-frame {
+      width: 100%;
+      overflow: hidden;
+      background-color: #e5e4df;
+      margin-bottom: 14px;
+    }
+
+    .photo-frame.ratio-16-9 { aspect-ratio: 16 / 9; }
+    .photo-frame.ratio-4-3 { aspect-ratio: 4 / 3; }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 360ms var(--ease-out);
+    }
+
+    .story-meta {
+      font-size: var(--text-sm);
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .lead-story h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 2.6vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .lead-story p,
+    .side-feature p {
+      font-size: var(--text-body);
+      color: var(--text-muted);
+      max-width: 58ch;
+    }
+
+    .side-feature h2 {
+      font-family: var(--font-serif);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      line-height: 1.26;
+      margin-bottom: 8px;
+    }
+
+    /* =====================================================================
+       SCROLL-DRIVEN 3D AXONOMETRIC ARCHITECTURAL SUN-PATH & ATRIUM STAGE
+       ===================================================================== */
+    .sun-scroll-track {
+      position: relative;
+      height: 320vh;
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .sun-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px clamp(18px, 3.5vw, 40px);
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .sun-editorial {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      padding-right: 24px;
+      border-right: 1px solid var(--border);
+    }
+
+    .sun-editorial h2 {
+      font-family: var(--font-serif);
+      font-size: var(--text-heading);
+      font-weight: 700;
+      line-height: 1.28;
+      margin-bottom: 12px;
+    }
+
+    .sun-editorial p {
+      font-size: var(--text-body);
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .solar-metrics {
+      border-top: 1px solid var(--border-strong);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .metric-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metric-line strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .time-tabs {
+      display: inline-flex;
+      border-bottom: 1px solid var(--border);
+      gap: 18px;
+    }
+
+    .time-tabs button {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 6px 0;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .time-tabs button.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+
+    .atrium-canvas-wrap {
+      width: 100%;
+      height: min(520px, 76vh);
+      background-color: #efeee9;
+      border: 1px solid var(--border-strong);
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas#atriumCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @media (max-width: 880px) {
+      .frontpage { grid-template-columns: 1fr; }
+      .lead-story { padding-right: 0; border-right: none; }
+      .sun-sticky { grid-template-columns: 1fr; padding: 18px; gap: 16px; }
+      .sun-editorial { border-right: none; padding-right: 0; }
+      .atrium-canvas-wrap { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-top">
+      <div class="wordmark">MONOLITH</div>
+      <div class="edition-meta">第 48 期 · 2026 年 12 月 · 建筑与空间剖面特辑</div>
+    </div>
+    <nav class="section-tabs" aria-label="栏目导航">
+      <a href="#top" class="active">头版报道</a>
+      <a href="#sunStage">日照剖面交互</a>
+      <a href="#sunStage">清水混凝土构造</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="frontpage">
+      <article class="lead-story">
+        <div class="photo-frame ratio-16-9">
+          <img id="leadImg" src="assets/monolith-lead.jpg" alt="清水混凝土美术馆中庭与水池光影" />
+        </div>
+        <div class="story-meta">建筑空间 · 封面长文（向下滚动进入三维光影剖面）</div>
+        <h1>当自然光成为美术馆唯一的照明系统</h1>
+        <p>放弃复杂的人工射灯矩阵，改用一道精确计算倾角的天窗切口，让清水混凝土中庭随太阳高度角产生连续呼吸的几何光柱。</p>
+      </article>
+
+      <aside class="side-feature">
+        <div class="photo-frame ratio-4-3">
+          <img src="assets/monolith-side.jpg" alt="京都桧木与石灰岩茶室光影" />
+        </div>
+        <div class="story-meta">材质观察 · 京都</div>
+        <h2>桧木格栅与石灰岩地面的半室外边界</h2>
+        <p>借由宽檐与障子木格将正午强光过滤成规整的平行投影，随季节推移丈量室内进深。</p>
+      </aside>
+    </section>
+
+    <section class="sun-scroll-track" id="sunStage">
+      <div class="sun-sticky">
+        <div class="sun-editorial">
+          <div>
+            <div class="story-meta">滚轮联动 · 三维轴测光路剖面</div>
+            <h2 id="solarHeadline">清晨东向低角度斜射入廊</h2>
+            <p id="solarDesc">滑动滚轮改变全天太阳轨迹，观察三维轴测美术馆天窗如何切割光束、投射移动墙面光斑并激发静水池二次漫反射。</p>
+
+            <div class="time-tabs" role="tablist">
+              <button type="button" class="active" data-solar="0.08">07:30 晨光</button>
+              <button type="button" data-solar="0.50">12:15 正午</button>
+              <button type="button" data-solar="0.92">17:10 暮影</button>
+            </div>
+          </div>
+
+          <div class="solar-metrics">
+            <div class="metric-line">
+              <span>当地太阳时刻</span>
+              <strong id="mTime">07:30 AM</strong>
+            </div>
+            <div class="metric-line">
+              <span>太阳高度角 / 方位</span>
+              <strong id="mAngle">22° ESE</strong>
+            </div>
+            <div class="metric-line">
+              <span>水池漫反射照度</span>
+              <strong id="mLux">310 lx</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="atrium-canvas-wrap">
+          <canvas id="atriumCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("atriumCanvas");
+    const ctx = canvas.getContext("2d");
+    const sunTrack = document.getElementById("sunStage");
+    const leadImg = document.getElementById("leadImg");
+
+    let cw = 720, ch = 480, dpr = 2;
+    function resize() {
+      const box = canvas.parentElement.getBoundingClientRect();
+      cw = Math.max(300, box.width);
+      ch = Math.max(280, box.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    let targetSolar = 0.08;
+    let curSolar = 0.08;
+    let rippleTick = 0;
+
+    function onScroll() {
+      // Subtle image scale on top frontpage
+      const topShift = clamp(window.scrollY / 500, 0, 1);
+      leadImg.style.transform = `scale(${(1 + topShift * 0.06).toFixed(3)})`;
+
+      const rect = sunTrack.getBoundingClientRect();
+      const total = Math.max(1, sunTrack.offsetHeight - window.innerHeight);
+      if (rect.top <= 40) {
+        targetSolar = clamp(-rect.top / total, 0, 1);
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    window.setScrollProgress = function (globalP) {
+      // globalP in [0..1]: 0..0.22 scrolls from frontpage into sticky stage, 0.22..1.0 sweeps full solar arc
+      const maxDoc = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({ top: globalP * maxDoc, behavior: "instant" });
+      onScroll();
+      if (globalP > 0.22) {
+        targetSolar = clamp((globalP - 0.22) / 0.76, 0, 1);
+      } else {
+        targetSolar = 0.06;
+      }
+      curSolar = targetSolar;
+    };
+
+    document.querySelectorAll("[data-solar]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const s = Number(btn.dataset.solar);
+        const topOffset = sunTrack.offsetTop + s * (sunTrack.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: topOffset, behavior: "smooth" });
+      });
+    });
+
+    // Isometric 3D projection helper for architectural cutaway
+    function iso(x, y, z, ox, oy, scale) {
+      return [
+        ox + (x - z) * 0.866 * scale,
+        oy + (x + z) * 0.45 * scale - y * scale
+      ];
+    }
+
+    function fillPoly(pts, fill, stroke, lineW = 1) {
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW; ctx.stroke(); }
+    }
+
+    function drawAtrium() {
+      curSolar += (targetSolar - curSolar) * 0.14;
+      rippleTick += 0.08;
+      const t = curSolar; // 0 = dawn, 0.5 = zenith noon, 1 = dusk
+
+      ctx.clearRect(0, 0, cw, ch);
+
+      // Update metrics & editorial copy
+      const minutes = Math.round(lerp(7 * 60 + 15, 17 * 60 + 45, t));
+      const hh = String(Math.floor(minutes / 60)).padStart(2, "0");
+      const mm = String(minutes % 60).padStart(2, "0");
+      const elev = Math.round(16 + Math.sin(t * Math.PI) * 62);
+      const azim = t < 0.35 ? "ESE" : t < 0.65 ? "SOUTH" : "WSW";
+      const lux = Math.round(180 + Math.sin(t * Math.PI) * 680);
+
+      document.getElementById("mTime").textContent = `${hh}:${mm}`;
+      document.getElementById("mAngle").textContent = `${elev}° ${azim}`;
+      document.getElementById("mLux").textContent = `${lux} lx`;
+
+      const hl = document.getElementById("solarHeadline");
+      const tabs = document.querySelectorAll(".time-tabs button");
+      if (t < 0.33) {
+        hl.textContent = "清晨低角度光束斜切东侧混凝土墙";
+        tabs.forEach((b, i) => b.classList.toggle("active", i === 0));
+      } else if (t < 0.68) {
+        hl.textContent = "正午天顶强光垂直注入中庭静水池";
+        tabs.forEach((b, i) => b.classList.toggle("active", i === 1));
+      } else {
+        hl.textContent = "暮色暖红斜影拉长并漫射至西侧挑台";
+        tabs.forEach((b, i) => b.classList.toggle("active", i === 2));
+      }
+
+      // Sky / drafting backdrop tint shifting subtly from cool morning -> crisp noon -> warm dusk
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
+      if (t < 0.5) {
+        bgGrad.addColorStop(0, "#e9ecee");
+        bgGrad.addColorStop(1, "#f6f5f0");
+      } else {
+        const warm = (t - 0.5) * 2;
+        bgGrad.addColorStop(0, `rgb(${Math.round(lerp(233, 244, warm))}, ${Math.round(lerp(236, 228, warm))}, ${Math.round(lerp(238, 218, warm))})`);
+        bgGrad.addColorStop(1, "#f4f1ea");
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      const ox = cw * 0.51;
+      const oy = ch * 0.62;
+      const S = Math.min(cw / 420, ch / 320);
+
+      // 1. Overhead Solar Arc Trajectory & Moving Sun Disc
+      const arcCx = cw * 0.5;
+      const arcCy = ch * 0.44;
+      const arcRx = cw * 0.38;
+      const arcRy = ch * 0.34;
+      ctx.save();
+      ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = "rgba(200, 62, 43, 0.45)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(arcCx, arcCy, arcRx, arcRy, 0, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const sunAngle = Math.PI + t * Math.PI;
+      const sunX = arcCx + Math.cos(sunAngle) * arcRx;
+      const sunY = arcCy + Math.sin(sunAngle) * arcRy;
+
+      // Sun halo + vermilion architectural marker
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 28);
+      sunGlow.addColorStop(0, "rgba(200, 62, 43, 0.38)");
+      sunGlow.addColorStop(1, "rgba(200, 62, 43, 0)");
+      ctx.fillStyle = sunGlow;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#c83e2b";
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.fillText(`SUN ${elev}°`, sunX + 12, sunY + 4);
+      ctx.restore();
+
+      // 2. 3D Axonometric Brutalist Concrete Atrium Cutaway
+      // Coordinates: x in [-100, 100], z in [-90, 90], y in [0, 115]
+      const floorPts = [
+        iso(-105, 0, -95, ox, oy, S),
+        iso(105, 0, -95, ox, oy, S),
+        iso(105, 0, 95, ox, oy, S),
+        iso(-105, 0, 95, ox, oy, S)
+      ];
+      fillPoly(floorPts, "#d5d3cb", "#111111", 1.2);
+
+      // Back-left wall (z = -95)
+      const wallBackLeft = [
+        iso(-105, 0, -95, ox, oy, S),
+        iso(105, 0, -95, ox, oy, S),
+        iso(105, 112, -95, ox, oy, S),
+        iso(-105, 112, -95, ox, oy, S)
+      ];
+      const shadeBL = Math.round(lerp(186, 218, 1 - t));
+      fillPoly(wallBackLeft, `rgb(${shadeBL},${shadeBL - 2},${shadeBL - 6})`, "#111111", 1.2);
+
+      // Back-right wall (x = 105)
+      const wallBackRight = [
+        iso(105, 0, -95, ox, oy, S),
+        iso(105, 0, 95, ox, oy, S),
+        iso(105, 112, 95, ox, oy, S),
+        iso(105, 112, -95, ox, oy, S)
+      ];
+      const shadeBR = Math.round(lerp(168, 214, t));
+      fillPoly(wallBackRight, `rgb(${shadeBR},${shadeBR - 2},${shadeBR - 6})`, "#111111", 1.2);
+
+      // Board-formed concrete tie-rod grid lines on walls
+      ctx.strokeStyle = "rgba(17, 17, 17, 0.14)";
+      ctx.lineWidth = 0.8;
+      [36, 74].forEach((hy) => {
+        const a = iso(-105, hy, -95, ox, oy, S);
+        const b = iso(105, hy, -95, ox, oy, S);
+        const c = iso(105, hy, 95, ox, oy, S);
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.lineTo(c[0], c[1]);
+        ctx.stroke();
+      });
+
+      // Reflecting Water Pool in center of atrium floor
+      const poolPts = [
+        iso(-62, 1, -52, ox, oy, S),
+        iso(62, 1, -52, ox, oy, S),
+        iso(62, 1, 52, ox, oy, S),
+        iso(-62, 1, 52, ox, oy, S)
+      ];
+      const poolGrad = ctx.createLinearGradient(ox - 60, oy - 20, ox + 60, oy + 40);
+      poolGrad.addColorStop(0, "#24343b");
+      poolGrad.addColorStop(0.5, "#3a535e");
+      poolGrad.addColorStop(1, "#1b262c");
+      fillPoly(poolPts, poolGrad, "#111111", 1.2);
+
+      // Roof Slab Cutaway with Slanted Skylight Slit!
+      const roofOuter = [
+        iso(-105, 112, -95, ox, oy, S),
+        iso(105, 112, -95, ox, oy, S),
+        iso(105, 112, 18, ox, oy, S),
+        iso(-105, 112, 18, ox, oy, S)
+      ];
+      fillPoly(roofOuter, "rgba(232, 230, 223, 0.88)", "#111111", 1.3);
+
+      // Skylight aperture opening on roof
+      const slit = [
+        iso(-52, 112, -46, ox, oy, S),
+        iso(52, 112, -46, ox, oy, S),
+        iso(52, 112, -8, ox, oy, S),
+        iso(-52, 112, -8, ox, oy, S)
+      ];
+      fillPoly(slit, "#ffffff", "#c83e2b", 1.6);
+
+      // 3. Dynamic Volumetric Sunlight Shaft sweeping across pool & walls!
+      const shiftX = lerp(48, -48, t);
+      const shiftZ = lerp(24, -12, Math.sin(t * Math.PI));
+      const hitPts = [
+        iso(-44 + shiftX, 2, -26 + shiftZ, ox, oy, S),
+        iso(44 + shiftX, 2, -26 + shiftZ, ox, oy, S),
+        iso(44 + shiftX, 2, 18 + shiftZ, ox, oy, S),
+        iso(-44 + shiftX, 2, 18 + shiftZ, ox, oy, S)
+      ];
+
+      // Illuminated water patch + animated caustic ripples
+      const warmLight = t > 0.65 ? "rgba(255, 214, 165, 0.78)" : "rgba(255, 252, 236, 0.82)";
+      fillPoly(hitPts, warmLight, "rgba(200, 62, 43, 0.5)", 1);
+
+      // Caustic water wave lines inside sunlit patch
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.lineWidth = 1.1;
+      for (let r = -1; r <= 1; r++) {
+        const waveOff = Math.sin(rippleTick + r * 1.5) * 6;
+        const pA = iso(-30 + shiftX, 3, r * 12 + shiftZ + waveOff * 0.3, ox, oy, S);
+        const pB = iso(30 + shiftX, 3, r * 12 + shiftZ - waveOff * 0.3, ox, oy, S);
+        ctx.beginPath();
+        ctx.moveTo(pA[0], pA[1]);
+        ctx.lineTo(pB[0], pB[1]);
+        ctx.stroke();
+      }
+
+      // Translucent volumetric sunbeam polygon from skylight slit to pool floor
+      const beamPoly = [slit[0], slit[1], hitPts[1], hitPts[2], hitPts[3], slit[3]];
+      const beamGrad = ctx.createLinearGradient(ox, oy - 110 * S, ox, oy + 20);
+      if (t > 0.68) {
+        beamGrad.addColorStop(0, "rgba(255, 196, 132, 0.44)");
+        beamGrad.addColorStop(1, "rgba(255, 196, 132, 0.14)");
+      } else {
+        beamGrad.addColorStop(0, "rgba(255, 253, 240, 0.48)");
+        beamGrad.addColorStop(1, "rgba(255, 253, 240, 0.14)");
+      }
+      fillPoly(beamPoly, beamGrad, null);
+
+      // Secondary reflected bounce ray from water onto wall
+      const bounceTarget = t < 0.5
+        ? iso(105, 58, -10, ox, oy, S)
+        : iso(-20, 62, -95, ox, oy, S);
+      const poolCenter = iso(shiftX, 2, shiftZ, ox, oy, S);
+      ctx.save();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = "rgba(200, 62, 43, 0.72)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(sunX, sunY);
+      ctx.lineTo((slit[0][0] + slit[2][0]) / 2, (slit[0][1] + slit[2][1]) / 2);
+      ctx.lineTo(poolCenter[0], poolCenter[1]);
+      ctx.lineTo(bounceTarget[0], bounceTarget[1]);
+      ctx.stroke();
+      ctx.restore();
+
+      requestAnimationFrame(drawAtrium);
+    }
+    drawAtrium();
+  </script>
+</body>
+</html>

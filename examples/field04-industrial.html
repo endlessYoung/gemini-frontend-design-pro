@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIELD-04 — 双盘磁带传动与滚轮阻尼增益采样机</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #efede8;
+      --paper-tint: #e4e1da;
+      --ink: #111110;
+      --ink-muted: #575652;
+      --hazard: #e62419;
+
+      --font-macro: "Archivo", "Noto Sans SC", sans-serif;
+      --font-mono: "IBM Plex Mono", "Noto Sans SC", monospace;
+      --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+      --text-heading: 1.45rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important;
+    }
+
+    html {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    body {
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 320vh Scroll-Driven Swiss Industrial Blueprint Deck */
+    .scroll-track {
+      position: relative;
+      height: 320vh;
+    }
+
+    .sticky-blueprint {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      max-width: 1180px;
+      margin: 0 auto;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      background-color: var(--ink);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 1px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      background-color: var(--ink);
+      gap: 1px;
+    }
+
+    .topbar > div {
+      background-color: var(--paper);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+
+    .brand {
+      font-family: var(--font-macro);
+      font-weight: 900;
+      font-size: 1.1rem;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      background-color: var(--hazard);
+      margin-right: 10px;
+    }
+
+    /* Main 2x2 Mechanical Blueprint Grid */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-rows: 1.15fr 0.85fr;
+      background-color: var(--ink);
+      gap: 1px;
+      min-height: 0;
+    }
+
+    .panel {
+      background-color: var(--paper);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-tint {
+      background-color: var(--paper-tint);
+    }
+
+    .panel-tag {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(17, 17, 16, 0.2);
+      margin-bottom: 8px;
+    }
+
+    .panel-tag strong {
+      color: var(--hazard);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      min-height: 0;
+    }
+
+    /* BottomLeft Copy + Mechanical Switch Bank */
+    .info-block h1 {
+      font-family: var(--font-macro);
+      font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+      font-weight: 900;
+      line-height: 0.94;
+      letter-spacing: -0.045em;
+      margin-bottom: 8px;
+    }
+
+    .info-block p {
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+      max-width: 44ch;
+      margin-bottom: 14px;
+    }
+
+    .switch-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: var(--ink);
+      gap: 1px;
+      border: 1px solid var(--ink);
+    }
+
+    .sw-btn {
+      background-color: var(--paper);
+      border: none;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sw-btn[aria-pressed="true"] {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .sw-led {
+      width: 20px;
+      height: 4px;
+      background-color: var(--ink-muted);
+    }
+
+    .sw-btn[aria-pressed="true"] .sw-led {
+      background-color: var(--hazard);
+    }
+
+    .footer-bar {
+      background-color: var(--paper);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      border-top: 2px solid var(--hazard);
+    }
+
+    @media (max-width: 860px) {
+      .deck-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scroll-track" id="scrollTrack">
+    <div class="sticky-blueprint">
+      <header class="topbar">
+        <div><span class="brand-dot"></span><span class="brand">BRAUN / FIELD-04</span></div>
+        <div id="tcDisplay">TC 01:14:08:12 · 96kHz / 32-BIT FLOAT</div>
+        <div style="color:var(--hazard);font-weight:600" id="scrollHint">SCROLL WHEEL → GAIN &amp; TAPE SPEED</div>
+      </header>
+
+      <section class="deck-grid">
+        <!-- Top-Left: Dual Spinning Reel-to-Reel Tape Transport & Spring Tension Arm -->
+        <div class="panel">
+          <div class="panel-tag">
+            <span>TAPE TRANSPORT MECHANISM</span>
+            <strong id="ipsReadout">15.0 IPS · LOCKED</strong>
+          </div>
+          <canvas id="reelCanvas"></canvas>
+        </div>
+
+        <!-- Top-Right: Scroll-Driven 24-Step Detent Rotary Attenuator Dial -->
+        <div class="panel panel-tint">
+          <div class="panel-tag">
+            <span>ROTARY INPUT ATTENUATOR</span>
+            <strong id="gainReadout">-12.0 dB</strong>
+          </div>
+          <canvas id="dialCanvas"></canvas>
+        </div>
+
+        <!-- Bottom-Left: Blueprint Title + Hardware Switches -->
+        <div class="panel">
+          <div class="info-block">
+            <h1>FIELD-04</h1>
+            <p>滑动滚轮同步驱动双盘开卷走带转速、张力摆臂阻尼、24 级步进金属增益旋钮与右侧三维等轴声学瀑布图，全站严守 0px 直角与 1px 贯通图纸网格。</p>
+          </div>
+          <div class="switch-row" role="group">
+            <button type="button" class="sw-btn" data-mode="1" aria-pressed="true">
+              <span class="sw-led"></span>
+              <span>+48V 幻象供电</span>
+            </button>
+            <button type="button" class="sw-btn" data-mode="2" aria-pressed="false">
+              <span class="sw-led"></span>
+              <span>30 IPS 倍速走带</span>
+            </button>
+            <button type="button" class="sw-btn" data-mode="3" aria-pressed="false">
+              <span class="sw-led"></span>
+              <span>LIMIT 峰值限制</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom-Right: Live 3D Isometric Harmonic Waterfall Blueprint Plot -->
+        <div class="panel panel-tint">
+          <div class="panel-tag">
+            <span>ISOMETRIC FFT WATERFALL</span>
+            <strong id="peakReadout">PEAK -3.4 dBFS</strong>
+          </div>
+          <canvas id="waterfallCanvas"></canvas>
+        </div>
+      </section>
+
+      <footer class="footer-bar">
+        <span>ZERO BORDER-RADIUS · EXPOSED 1PX GRID</span>
+        <span id="detentStatus">DETENT STEP 08 / 24</span>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const track = document.getElementById("scrollTrack");
+    const reelCanvas = document.getElementById("reelCanvas");
+    const dialCanvas = document.getElementById("dialCanvas");
+    const wfCanvas = document.getElementById("waterfallCanvas");
+
+    const canvases = [reelCanvas, dialCanvas, wfCanvas];
+    function resizeAll() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvases.forEach((c) => {
+        const box = c.parentElement.getBoundingClientRect();
+        const w = Math.max(220, box.width - 48);
+        const h = Math.max(150, box.height - 58);
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+        c.dataset.w = w;
+        c.dataset.h = h;
+        c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+    }
+    window.addEventListener("resize", resizeAll);
+    resizeAll();
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    let targetP = 0.1;
+    let curP = 0.1;
+    let reelAngle = 0;
+    let frameCount = 0;
+    let turbo = false;
+
+    const wfHistory = Array.from({ length: 14 }, () => Array(22).fill(0.1));
+
+    function onScroll() {
+      const rect = track.getBoundingClientRect();
+      const maxS = Math.max(1, track.offsetHeight - window.innerHeight);
+      targetP = clamp(-rect.top / maxS, 0, 1);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    window.setScrollProgress = function (p) {
+      const maxS = Math.max(1, track.offsetHeight - window.innerHeight);
+      window.scrollTo({ top: p * maxS, behavior: "instant" });
+      targetP = clamp(p, 0, 1);
+      curP = targetP;
+      reelAngle += 0.28;
+      pushWaterfallSlice(curP);
+    };
+
+    document.querySelectorAll(".sw-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("aria-pressed") !== "true";
+        btn.setAttribute("aria-pressed", String(next));
+        if (btn.dataset.mode === "2") turbo = next;
+      });
+    });
+
+    function pushWaterfallSlice(p) {
+      frameCount++;
+      const drive = 0.25 + p * 0.85;
+      const row = [];
+      for (let i = 0; i < 22; i++) {
+        const bell = Math.exp(-Math.pow((i - (6 + p * 10)) / 4.5, 2));
+        const val = clamp((bell * 0.78 + Math.abs(Math.sin(frameCount * 0.35 + i * 0.6)) * 0.28) * drive, 0.04, 1.0);
+        row.push(val);
+      }
+      wfHistory.pop();
+      wfHistory.unshift(row);
+    }
+
+    function drawReelSingle(ctx, cx, cy, outerR, tapeRatio, angle) {
+      // Magnetic oxide tape pack
+      const tapeR = outerR * (0.42 + tapeRatio * 0.44);
+      ctx.beginPath();
+      ctx.arc(cx, cy, tapeR, 0, Math.PI * 2);
+      ctx.fillStyle = "#1d1c1a";
+      ctx.fill();
+
+      // Machined aluminum reel flange + 3 precision cutout windows
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+      ctx.strokeStyle = "#111110";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 3 trapezoidal Nab-hub cutouts
+      for (let k = 0; k < 3; k++) {
+        const a = (k * Math.PI * 2) / 3;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.beginPath();
+        ctx.moveTo(-8, -outerR * 0.34);
+        ctx.lineTo(8, -outerR * 0.34);
+        ctx.lineTo(15, -outerR * 0.80);
+        ctx.lineTo(-15, -outerR * 0.80);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(239, 237, 232, 0.86)";
+        ctx.fill();
+        ctx.strokeStyle = "#111110";
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Center trident Nab spindle lock
+      ctx.beginPath();
+      ctx.arc(0, 0, outerR * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = "#efede8";
+      ctx.fill();
+      ctx.strokeStyle = "#111110";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      for (let k = 0; k < 3; k++) {
+        const a = (k * Math.PI * 2) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * outerR * 0.26, Math.sin(a) * outerR * 0.26);
+        ctx.strokeStyle = "#e62419";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+      return tapeR;
+    }
+
+    function drawReels(p) {
+      const ctx = reelCanvas.getContext("2d");
+      const w = Number(reelCanvas.dataset.w);
+      const h = Number(reelCanvas.dataset.h);
+      ctx.clearRect(0, 0, w, h);
+
+      const R = Math.min(w * 0.21, h * 0.42);
+      const leftX = w * 0.27;
+      const rightX = w * 0.73;
+      const cy = h * 0.46;
+
+      // Supply reel shrinks slightly as take-up reel fills with scroll!
+      const rLeft = drawReelSingle(ctx, leftX, cy, R, 1 - p * 0.55, -reelAngle);
+      const rRight = drawReelSingle(ctx, rightX, cy, R, 0.35 + p * 0.55, -reelAngle * 1.12);
+
+      // Spring-loaded tension rollers & magnetic head block at bottom center
+      const headY = h * 0.86;
+      const armJitter = Math.sin(reelAngle * 3) * 3 + p * 6;
+      const rollerL = [w * 0.36, headY - 8 + armJitter * 0.4];
+      const rollerR = [w * 0.64, headY - 8 - armJitter * 0.4];
+
+      // Tape path threading from left reel -> left roller -> magnetic head -> right roller -> right reel
+      ctx.strokeStyle = "#e62419";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(leftX - rLeft * 0.6, cy + rLeft * 0.75);
+      ctx.lineTo(rollerL[0], rollerL[1]);
+      ctx.lineTo(w * 0.5, headY + 2);
+      ctx.lineTo(rollerR[0], rollerR[1]);
+      ctx.lineTo(rightX + rRight * 0.6, cy + rRight * 0.75);
+      ctx.stroke();
+
+      // Pinch rollers & head block
+      [rollerL, rollerR].forEach(([rx, ry]) => {
+        ctx.fillStyle = "#111110";
+        ctx.beginPath();
+        ctx.arc(rx, ry, 6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = "#111110";
+      ctx.fillRect(w * 0.5 - 16, headY - 12, 32, 16);
+      ctx.fillStyle = "#e62419";
+      ctx.fillRect(w * 0.5 - 2, headY - 12, 4, 16);
+    }
+
+    function drawRotaryDial(p) {
+      const ctx = dialCanvas.getContext("2d");
+      const w = Number(dialCanvas.dataset.w);
+      const h = Number(dialCanvas.dataset.h);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.53;
+      const R = Math.min(w, h) * 0.36;
+
+      // 24 stepped detents from -135° to +135°
+      const stepIdx = Math.round(p * 23);
+      const snappedP = stepIdx / 23;
+      const startAng = -Math.PI * 1.25;
+      const endAng = Math.PI * 0.25;
+
+      for (let i = 0; i < 24; i++) {
+        const t = i / 23;
+        const a = lerp(startAng, endAng, t);
+        const r1 = R * 1.14;
+        const r2 = i % 4 === 0 ? R * 1.30 : R * 1.22;
+        ctx.strokeStyle = i <= stepIdx ? (i >= 19 ? "#e62419" : "#111110") : "rgba(17,17,16,0.25)";
+        ctx.lineWidth = i <= stepIdx ? 2.2 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+        ctx.stroke();
+      }
+
+      // Machined knurled outer skirt + inner aluminum cap
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = "#181816";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.82, 0, Math.PI * 2);
+      ctx.fillStyle = "#efede8";
+      ctx.fill();
+      ctx.strokeStyle = "#111110";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Rotating hazard-red pointer bar
+      const curA = lerp(startAng, endAng, snappedP);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(curA);
+      ctx.strokeStyle = "#e62419";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(R * 0.18, 0);
+      ctx.lineTo(R * 0.78, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      // Center axle screw
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#111110";
+      ctx.fill();
+    }
+
+    function drawWaterfall() {
+      const ctx = wfCanvas.getContext("2d");
+      const w = Number(wfCanvas.dataset.w);
+      const h = Number(wfCanvas.dataset.h);
+      ctx.clearRect(0, 0, w, h);
+
+      const rows = wfHistory.length;
+      const cols = wfHistory[0].length;
+
+      // Draw back-to-front isometric ridge lines (Joy Division / Tektronix analyzer blueprint style)
+      for (let r = rows - 1; r >= 0; r--) {
+        const depth = r / (rows - 1);
+        const baseX = 14 + depth * (w * 0.18);
+        const spanW = w * 0.76;
+        const baseY = h * 0.86 - depth * (h * 0.52);
+
+        ctx.beginPath();
+        for (let c = 0; c < cols; c++) {
+          const x = baseX + (c / (cols - 1)) * spanW;
+          const amp = wfHistory[r][c] * (h * 0.36);
+          const y = baseY - amp;
+          if (c === 0) ctx.moveTo(x, baseY);
+          ctx.lineTo(x, y);
+          if (c === cols - 1) ctx.lineTo(x, baseY);
+        }
+        ctx.closePath();
+        ctx.fillStyle = "#e4e1da";
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let c = 0; c < cols; c++) {
+          const x = baseX + (c / (cols - 1)) * spanW;
+          const amp = wfHistory[r][c] * (h * 0.36);
+          const y = baseY - amp;
+          if (c === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = r === 0 ? "#e62419" : `rgba(17, 17, 16, ${(0.85 - depth * 0.65).toFixed(2)})`;
+        ctx.lineWidth = r === 0 ? 2.2 : 1.1;
+        ctx.stroke();
+      }
+    }
+
+    let subTick = 0;
+    function loop() {
+      curP += (targetP - curP) * 0.16;
+      const speed = (turbo ? 0.085 : 0.042) * (0.6 + curP * 1.4);
+      reelAngle += speed;
+      subTick++;
+
+      if (subTick % 4 === 0) {
+        pushWaterfallSlice(curP);
+      }
+
+      const stepIdx = Math.round(curP * 23) + 1;
+      const dbVal = lerp(-36, 6, curP);
+      document.getElementById("gainReadout").textContent = (dbVal >= 0 ? "+" : "") + dbVal.toFixed(1) + " dB";
+      document.getElementById("detentStatus").textContent = `DETENT STEP ${String(stepIdx).padStart(2, "0")} / 24`;
+      document.getElementById("ipsReadout").textContent = `${(turbo ? 30 : 15 + curP * 15).toFixed(1)} IPS · LOCKED`;
+      document.getElementById("peakReadout").textContent = `PEAK ${lerp(-18, -0.4, curP).toFixed(1)} dBFS`;
+
+      const frames = String(subTick % 30).padStart(2, "0");
+      const secs = String(8 + Math.floor(subTick / 30) % 50).padStart(2, "0");
+      document.getElementById("tcDisplay").textContent = `TC 01:14:${secs}:${frames} · 96kHz / 32-BIT FLOAT`;
+
+      drawReels(curP);
+      drawRotaryDial(curP);
+      drawWaterfall();
+
+      requestAnimationFrame(loop);
+    }
+    for (let k = 0; k < 14; k++) pushWaterfallSlice(0.15);
+    loop();
+  </script>
+</body>
+</html>

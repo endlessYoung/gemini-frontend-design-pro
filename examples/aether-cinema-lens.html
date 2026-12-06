@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER 50mm f/1.2 — 滚轮驱动三维光学镜头拆解舞台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #050609;
+      --bg-surface: #0b0e14;
+      --text-primary: #f3f6fa;
+      --text-muted: #8b96a8;
+      --titanium: #d5dde8;
+      --emerald: #3be8b0;
+      --cyan: #5caeff;
+      --border: rgba(213, 221, 232, 0.14);
+
+      --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+      /* Strict 3-size body discipline below hero */
+      --text-heading: 1.85rem;
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    body {
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Fixed single-line header at y = 0 */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px clamp(24px, 4.5vw, 56px);
+      border-bottom: 1px solid transparent;
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    .header.is-scrolled {
+      background-color: rgba(5, 6, 9, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom-color: var(--border);
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav button,
+    .nav a {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .nav button:hover,
+    .nav a:hover {
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       420vh SCROLL-DRIVEN PINNED STAGE
+       Wheel scrolling drives 3D camera/lens zoom, rotation, explosion & iris
+       ===================================================================== */
+    .scroll-track {
+      position: relative;
+      height: 420vh;
+      width: 100%;
+    }
+
+    .sticky-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 88px clamp(24px, 4.5vw, 56px) 36px;
+      background:
+        radial-gradient(ellipse 62% 54% at 58% 50%, rgba(59, 232, 176, 0.08) 0%, rgba(92, 174, 255, 0.04) 38%, rgba(5, 6, 9, 0) 72%),
+        #050609;
+    }
+
+    canvas#lensStage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+    }
+
+    /* Dynamic scroll-synced copy overlay */
+    .stage-copy-layer {
+      position: relative;
+      z-index: 3;
+      pointer-events: none;
+      margin-top: auto;
+      margin-bottom: auto;
+      max-width: 370px;
+    }
+
+    .phase-panel {
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+
+    .phase-panel h1 {
+      font-size: clamp(2.1rem, 3.5vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 20%, #9aa7b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .phase-panel h2 {
+      font-size: var(--text-heading);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .phase-panel p {
+      font-size: var(--text-body);
+      color: var(--text-muted);
+      max-width: 36ch;
+      margin-bottom: 24px;
+    }
+
+    .cta-primary {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 26px;
+      background: linear-gradient(180deg, #f5f8fb 0%, #c7d2e0 100%);
+      color: #050609;
+      font-size: var(--text-body);
+      font-weight: 600;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .cta-primary:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    /* Bottom horizon bar: interactive phase scrubber + real-time optical readout */
+    .stage-horizon {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stage-steps {
+      display: inline-flex;
+      gap: 24px;
+    }
+
+    .step-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 0;
+      position: relative;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .step-btn.active {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      flex: 1;
+      max-width: 260px;
+      height: 2px;
+      background-color: rgba(213, 221, 232, 0.16);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--emerald);
+    }
+
+    .telemetry-readout {
+      font-size: var(--text-sm);
+      color: var(--titanium);
+      white-space: nowrap;
+    }
+
+    /* Below-the-fold Spec Ledger (seamless continuation after scroll unpins) */
+    .specs-section {
+      position: relative;
+      z-index: 4;
+      background-color: var(--bg-void);
+      border-top: 1px solid var(--border);
+      padding: clamp(64px, 8vw, 100px) clamp(24px, 4.5vw, 56px);
+    }
+
+    .specs-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .specs-inner h2 {
+      font-size: var(--text-heading);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 32px;
+    }
+
+    .spec-rows {
+      border-top: 1px solid var(--border);
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 1fr 1.8fr 0.7fr;
+      gap: 24px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+    }
+
+    .spec-title {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .spec-desc {
+      font-size: var(--text-body);
+      color: var(--text-muted);
+    }
+
+    .spec-value {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--emerald);
+      text-align: right;
+    }
+
+    @media (max-width: 860px) {
+      .stage-copy-layer {
+        margin-top: 0;
+        max-width: 100%;
+      }
+      .progress-track { display: none; }
+      .spec-row { grid-template-columns: 1fr; gap: 6px; }
+      .spec-value { text-align: left; }
+    }
+
+    @media (max-width: 600px) {
+      .header { padding: 16px 20px; }
+      .nav { gap: 16px; }
+      .stage-steps { gap: 14px; }
+      .telemetry-readout { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header" id="siteHeader">
+    <a href="#top" class="brand">AETHER 50</a>
+    <nav aria-label="阶段跳转">
+      <ul class="nav">
+        <li><button type="button" data-jump="0.0">正面凝视</button></li>
+        <li><button type="button" data-jump="0.36">三维侧转</button></li>
+        <li><button type="button" data-jump="0.68">爆炸镜组</button></li>
+        <li><button type="button" data-jump="0.96">光圈合焦</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="scroll-track" id="scrollTrack">
+      <div class="sticky-stage">
+        <canvas id="lensStage"></canvas>
+
+        <div class="stage-copy-layer">
+          <div class="phase-panel" id="phasePanel">
+            <h1 id="stageH1">滑动滚轮，拆开一支中画幅定焦镜头</h1>
+            <p id="stageP">向下滚动鼠标滚轮，近距离观察五级钛金属对焦环旋转、整机三维偏航侧转与九片蓝宝石镜组的轴向拆解。</p>
+            <button type="button" class="cta-primary" id="autoPlayBtn">自动演示完整拆解动画</button>
+          </div>
+        </div>
+
+        <div class="stage-horizon">
+          <div class="stage-steps" role="tablist" aria-label="拆解阶段">
+            <button type="button" class="step-btn active" data-jump="0.0">同轴推进</button>
+            <button type="button" class="step-btn" data-jump="0.36">三维旋转</button>
+            <button type="button" class="step-btn" data-jump="0.68">轴向爆炸</button>
+            <button type="button" class="step-btn" data-jump="0.96">光圈合焦</button>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+
+          <div class="telemetry-readout" id="telemetryReadout">视角 8° · 缩放 1.00x · f/1.2</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="specs-section" id="specs">
+      <div class="specs-inner">
+        <h2>全金属机械传动与光学素质</h2>
+        <div class="spec-rows">
+          <div class="spec-row">
+            <div class="spec-title">双非球面萤石与蓝宝石镜组</div>
+            <div class="spec-desc">9 片 7 组对称光学结构，将全开 f/1.2 下的轴向色散与彗差压制在像素级以内。</div>
+            <div class="spec-value">MTF &gt; 0.85</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-title">11 片弧形钛合金光圈叶片</div>
+            <div class="spec-desc">从 f/1.2 到 f/16 全程保持接近正圆的焦外光斑，无洋葱圈蚀刻伪影。</div>
+            <div class="spec-value">f/1.2 – f/16</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-title">270° 超长行程手动对焦环</div>
+            <div class="spec-desc">精密黄铜螺旋导轨配合航空阻尼脂，手指微调 0.5 毫米即可精准咬合眼部焦点。</div>
+            <div class="spec-value">最近 0.42 m</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("lensStage");
+    const ctx = canvas.getContext("2d");
+    const track = document.getElementById("scrollTrack");
+    const header = document.getElementById("siteHeader");
+    const progressFill = document.getElementById("progressFill");
+    const telemetry = document.getElementById("telemetryReadout");
+    const stageH1 = document.getElementById("stageH1");
+    const stageP = document.getElementById("stageP");
+    const stepBtns = document.querySelectorAll(".step-btn");
+
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Clamp & smooth step helpers
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const smoothstep = (a, b, x) => {
+      const t = clamp((x - a) / (b - a), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    let targetProgress = 0;
+    let curProgress = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let activePhaseIdx = -1;
+
+    const phaseTexts = [
+      {
+        title: "滑动滚轮，拆开一支中画幅定焦镜头",
+        body: "向下滚动鼠标滚轮，近距离观察五级钛金属对焦环旋转、整机三维偏航侧转与九片蓝宝石镜组的轴向拆解。"
+      },
+      {
+        title: "五级钛金属镜筒与 270° 阻尼对焦环",
+        body: "整块钛合金车削外壳，120 齿精密钻石滚花纹理，转动时每一格距离刻度都具备均匀丝滑的机械回馈。"
+      },
+      {
+        title: "九片七组光学结构轴向拆解",
+        body: "前组大口径双非球面镜片、11 片光圈总成、消色差胶合组与全画幅传感器沿光轴独立悬浮展开。"
+      },
+      {
+        title: "11 片弧形叶片收拢与边缘合焦",
+        body: "从 f/1.2 收至 f/8.0，入射光束经多层翠青镀膜折射后精准收束于全画幅 CMOS 传感器焦平面。"
+      }
+    ];
+
+    function updateScrollTarget() {
+      const rect = track.getBoundingClientRect();
+      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      targetProgress = clamp(-rect.top / scrollable, 0, 1);
+      header.classList.toggle("is-scrolled", window.scrollY > 24);
+    }
+    window.addEventListener("scroll", updateScrollTarget, { passive: true });
+    updateScrollTarget();
+
+    // Expose deterministic setter for frame-accurate testing & GIF capture
+    window.setScrollProgress = function (p) {
+      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      window.scrollTo({ top: p * scrollable, behavior: "instant" });
+      targetProgress = clamp(p, 0, 1);
+      curProgress = targetProgress;
+    };
+
+    window.addEventListener("pointermove", (e) => {
+      pointerX = (e.clientX / vw - 0.5) * 2;
+      pointerY = (e.clientY / vh - 0.5) * 2;
+    });
+
+    document.querySelectorAll("[data-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = Number(btn.dataset.jump);
+        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: p * scrollable, behavior: "smooth" });
+      });
+    });
+
+    // Smooth auto-tour when user clicks the button without scrolling
+    let autoTour = false;
+    document.getElementById("autoPlayBtn").addEventListener("click", () => {
+      autoTour = true;
+      const start = performance.now();
+      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      function stepTour(now) {
+        if (!autoTour) return;
+        const t = clamp((now - start) / 5200, 0, 1);
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        window.scrollTo({ top: eased * scrollable, behavior: "instant" });
+        updateScrollTarget();
+        if (t < 1) requestAnimationFrame(stepTour);
+        else autoTour = false;
+      }
+      requestAnimationFrame(stepTour);
+    });
+    window.addEventListener("wheel", () => { autoTour = false; }, { passive: true });
+
+    /* =====================================================================
+       PHOTOREALISTIC 3D CAMERA BODY + MULTI-GROUP TITANIUM LENS RENDERER
+       ===================================================================== */
+    function drawCylinderBand(cx, cy, zStart, zEnd, radiusFront, radiusBack, yaw, pitch, opts = {}) {
+      const sinY = Math.sin(yaw);
+      const cosY = Math.cos(yaw);
+      const sinP = Math.sin(pitch);
+
+      // Project axial Z onto screen X/Y
+      const p1x = cx + zStart * sinY;
+      const p1y = cy - zStart * sinP * 0.35;
+      const p2x = cx + zEnd * sinY;
+      const p2y = cy - zEnd * sinP * 0.35;
+
+      const rx1 = Math.max(2, radiusFront * Math.abs(cosY));
+      const ry1 = radiusFront;
+      const rx2 = Math.max(2, radiusBack * Math.abs(cosY));
+      const ry2 = radiusBack;
+
+      // Barrel silhouette side wall
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(p2x, p2y, rx2, ry2, 0, Math.PI * 0.5, Math.PI * 1.5, false);
+      ctx.lineTo(p1x, p1y - ry1);
+      ctx.ellipse(p1x, p1y, rx1, ry1, 0, Math.PI * 1.5, Math.PI * 0.5, false);
+      ctx.closePath();
+
+      // Anisotropic machined titanium vertical gradient
+      const grad = ctx.createLinearGradient(p1x, cy - Math.max(ry1, ry2), p1x, cy + Math.max(ry1, ry2));
+      if (opts.darkBody) {
+        grad.addColorStop(0.0, "#1d222b");
+        grad.addColorStop(0.18, "#353d4b");
+        grad.addColorStop(0.45, "#12161d");
+        grad.addColorStop(0.82, "#090b0f");
+        grad.addColorStop(1.0, "#1c222c");
+      } else {
+        grad.addColorStop(0.0, "#242b35");
+        grad.addColorStop(0.14, "#6f7c8e");
+        grad.addColorStop(0.26, "#d7e0ec"); // crisp top-left studio rim light!
+        grad.addColorStop(0.42, "#465060");
+        grad.addColorStop(0.72, "#141820");
+        grad.addColorStop(0.90, "#2b3542");
+        grad.addColorStop(1.0, "#101319");
+      }
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Machined diamond knurling ridges rotating with focus/aperture ring!
+      if (opts.knurled && Math.abs(sinY) > 0.04) {
+        ctx.clip();
+        const teeth = opts.teeth || 72;
+        const rot = opts.ringSpin || 0;
+        for (let i = 0; i < teeth; i++) {
+          const ang = (i / teeth) * Math.PI * 2 + rot;
+          // Only draw front-facing hemisphere ridges
+          if (Math.cos(ang) > -0.15) {
+            const ny = Math.sin(ang);
+            const yPos = cy + ny * ry1 * 0.98;
+            const spec = Math.pow(Math.max(0, Math.sin(ang + 0.9)), 4);
+            ctx.strokeStyle = `rgba(235, 243, 255, ${(0.06 + spec * 0.34).toFixed(3)})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(p2x + Math.cos(ang) * rx2 * 0.25, yPos);
+            ctx.lineTo(p1x + Math.cos(ang) * rx1 * 0.25, yPos);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Engraved focal/aperture scale markings rotating around barrel
+      if (opts.scaleMarks && Math.abs(sinY) > 0.12) {
+        const marks = ["1.2", "1.4", "2", "2.8", "4", "5.6", "8", "16"];
+        const rot = opts.ringSpin || 0;
+        ctx.font = "600 10px Inter, sans-serif";
+        ctx.textAlign = "center";
+        marks.forEach((m, idx) => {
+          const ang = -0.9 + idx * 0.28 + rot * 0.45;
+          if (ang > -1.25 && ang < 1.25) {
+            const ny = Math.sin(ang);
+            const mx = lerp(p2x, p1x, 0.52);
+            const my = cy + ny * ry1 * 0.88;
+            ctx.fillStyle = idx === 0 ? "#3be8b0" : "rgba(243, 246, 250, 0.78)";
+            ctx.fillText(m, mx, my);
+          }
+        });
+      }
+      ctx.restore();
+
+      // Chamfered front rim highlight
+      ctx.beginPath();
+      ctx.ellipse(p1x, p1y, rx1, ry1, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = opts.emeraldRim ? "rgba(59, 232, 176, 0.65)" : "rgba(225, 234, 246, 0.42)";
+      ctx.lineWidth = opts.rimWidth || 1.4;
+      ctx.stroke();
+
+      return { p1x, p1y, rx1, ry1, p2x, p2y, rx2, ry2 };
+    }
+
+    function drawGlassElement(cx, cy, zPos, radius, yaw, pitch, coatHue, spin, label, explodeAmt) {
+      const sinY = Math.sin(yaw);
+      const cosY = Math.cos(yaw);
+      const sinP = Math.sin(pitch);
+
+      const gx = cx + zPos * sinY;
+      const gy = cy - zPos * sinP * 0.35;
+      const rx = Math.max(6, radius * Math.abs(cosY));
+      const ry = radius;
+
+      ctx.save();
+      // Outer ground-glass titanium carrier ring when exploded
+      if (explodeAmt > 0.05) {
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, rx + 4, ry + 4, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(213, 221, 232, ${(0.25 + explodeAmt * 0.45).toFixed(2)})`;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
+
+      // Deep optical glass substrate
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
+      const gGrad = ctx.createRadialGradient(
+        gx - rx * 0.28,
+        gy - ry * 0.3,
+        ry * 0.05,
+        gx,
+        gy,
+        ry
+      );
+      if (coatHue === "emerald") {
+        gGrad.addColorStop(0.0, "rgba(88, 255, 204, 0.42)");
+        gGrad.addColorStop(0.38, "rgba(22, 118, 98, 0.30)");
+        gGrad.addColorStop(0.75, "rgba(12, 26, 38, 0.62)");
+        gGrad.addColorStop(1.0, "rgba(190, 235, 255, 0.36)");
+      } else {
+        gGrad.addColorStop(0.0, "rgba(125, 190, 255, 0.40)");
+        gGrad.addColorStop(0.42, "rgba(42, 76, 150, 0.28)");
+        gGrad.addColorStop(0.78, "rgba(12, 18, 32, 0.60)");
+        gGrad.addColorStop(1.0, "rgba(59, 232, 176, 0.34)");
+      }
+      ctx.fillStyle = gGrad;
+      ctx.fill();
+
+      // Sweeping curved specular reflection arc across convex lens surface
+      ctx.clip();
+      const sweepOffset = Math.sin(spin * 0.9) * ry * 0.22;
+      ctx.beginPath();
+      ctx.ellipse(gx - rx * 0.22, gy - ry * 0.26 + sweepOffset, rx * 0.72, ry * 0.34, -0.35, 0, Math.PI * 2);
+      const specGrad = ctx.createLinearGradient(gx, gy - ry, gx, gy);
+      specGrad.addColorStop(0, "rgba(255, 255, 255, 0.46)");
+      specGrad.addColorStop(1, "rgba(255, 255, 255, 0.0)");
+      ctx.fillStyle = specGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Rim edge
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = coatHue === "emerald" ? "rgba(59, 232, 176, 0.72)" : "rgba(120, 188, 255, 0.68)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Engineering callout line during exploded phase
+      if (label && explodeAmt > 0.28) {
+        const alpha = smoothstep(0.28, 0.58, explodeAmt);
+        const dir = label.top ? -1 : 1;
+        const startY = gy + dir * (ry + 6);
+        const endY = gy + dir * (ry + 38);
+        ctx.strokeStyle = `rgba(213, 221, 232, ${(alpha * 0.55).toFixed(2)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(gx, startY);
+        ctx.lineTo(gx, endY);
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(243, 246, 250, ${(alpha * 0.92).toFixed(2)})`;
+        ctx.font = "500 12px 'Inter', 'Noto Sans SC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label.text, gx, endY + (label.top ? -8 : 16));
+      }
+    }
+
+    function drawApertureIris(cx, cy, zPos, outerR, openRatio, yaw, pitch, explodeAmt) {
+      const sinY = Math.sin(yaw);
+      const cosY = Math.cos(yaw);
+      const sinP = Math.sin(pitch);
+
+      const ix = cx + zPos * sinY;
+      const iy = cy - zPos * sinP * 0.35;
+      const rx = Math.max(5, outerR * Math.abs(cosY));
+      const ry = outerR;
+
+      // Outer titanium housing ring
+      ctx.beginPath();
+      ctx.ellipse(ix, iy, rx + 5, ry + 5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#12161f";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(213, 221, 232, 0.6)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 11 physical overlapping titanium iris blades rotating inward!
+      const blades = 11;
+      const innerR = outerR * clamp(openRatio, 0.2, 0.84);
+      const bladeRot = (1 - openRatio) * 1.15;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ix, iy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Dark blade ring fill
+      ctx.fillStyle = "#191f2a";
+      ctx.fillRect(ix - rx - 4, iy - ry - 4, (rx + 4) * 2, (ry + 4) * 2);
+
+      // Clear central polygonal/circular iris opening
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      for (let i = 0; i < blades; i++) {
+        const a = (i / blades) * Math.PI * 2 + bladeRot;
+        const px = ix + Math.cos(a) * (innerR * Math.abs(cosY));
+        const py = iy + Math.sin(a) * innerR;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Draw crisp metallic blade edges
+      for (let i = 0; i < blades; i++) {
+        const a1 = (i / blades) * Math.PI * 2 + bladeRot;
+        const a2 = ((i + 2.4) / blades) * Math.PI * 2 + bladeRot * 0.4;
+        const x1 = ix + Math.cos(a1) * (innerR * Math.abs(cosY));
+        const y1 = iy + Math.sin(a1) * innerR;
+        const x2 = ix + Math.cos(a2) * rx;
+        const y2 = iy + Math.sin(a2) * ry;
+
+        ctx.strokeStyle = "rgba(225, 234, 246, 0.42)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      if (explodeAmt > 0.28) {
+        const alpha = smoothstep(0.28, 0.58, explodeAmt);
+        ctx.strokeStyle = `rgba(59, 232, 176, ${(alpha * 0.7).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(ix, iy - ry - 8);
+        ctx.lineTo(ix, iy - ry - 42);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(59, 232, 176, ${(alpha * 0.95).toFixed(2)})`;
+        ctx.font = "600 12px 'Inter', 'Noto Sans SC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("11 片钛合金光圈总成", ix, iy - ry - 50);
+      }
+    }
+
+    function drawCameraBodyAndSensor(cx, cy, zMount, yaw, pitch, scale, rayIntensity) {
+      const sinY = Math.sin(yaw);
+      const cosY = Math.cos(yaw);
+      const sinP = Math.sin(pitch);
+
+      const bx = cx + zMount * sinY;
+      const by = cy - zMount * sinP * 0.35;
+      const depthShift = Math.sin(-yaw) * 26 * scale;
+
+      // 3D Extruded Mirrorless Camera Chassis (rear slab + front slab + brushed titanium top plate)
+      const bodyW = 264 * scale;
+      const bodyH = 182 * scale;
+      const skewY = -sinP * 0.15;
+
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.transform(Math.max(0.32, Math.abs(cosY)), skewY * 0.3, 0, 1, 0, 0);
+
+      const r = 14 * scale;
+      // Rear extruded thickness block for real 3D mass
+      ctx.beginPath();
+      ctx.roundRect(-bodyW / 2 + depthShift, -bodyH / 2 + 4 * scale, bodyW, bodyH, r);
+      ctx.fillStyle = "#090b10";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(213, 221, 232, 0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Main front magnesium body with leatherette texture & titanium top deck
+      ctx.beginPath();
+      ctx.roundRect(-bodyW / 2, -bodyH / 2, bodyW, bodyH, r);
+      const bodyGrad = ctx.createLinearGradient(-bodyW / 2, -bodyH / 2, bodyW / 2, bodyH / 2);
+      bodyGrad.addColorStop(0, "#2c3340");
+      bodyGrad.addColorStop(0.22, "#171c25");
+      bodyGrad.addColorStop(0.75, "#0d1016");
+      bodyGrad.addColorStop(1, "#191f2a");
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(213, 221, 232, 0.44)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Brushed titanium top plate strip
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-bodyW / 2, -bodyH / 2, bodyW, 34 * scale, [r, r, 0, 0]);
+      const topDeck = ctx.createLinearGradient(-bodyW / 2, 0, bodyW / 2, 0);
+      topDeck.addColorStop(0, "#394252");
+      topDeck.addColorStop(0.35, "#8c99ad");
+      topDeck.addColorStop(0.68, "#2c3442");
+      topDeck.addColorStop(1, "#1c212b");
+      ctx.fillStyle = topDeck;
+      ctx.fill();
+      ctx.restore();
+
+      // Ergonomic right-hand grip bolster (left side of viewer)
+      ctx.beginPath();
+      ctx.roundRect(-bodyW / 2 + 8 * scale, -bodyH / 2 + 18 * scale, 42 * scale, bodyH - 28 * scale, 10 * scale);
+      ctx.fillStyle = "rgba(10, 12, 17, 0.68)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(213, 221, 232, 0.18)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Top EVF prism housing + knurled ISO/shutter dial + red anodized shutter button
+      ctx.beginPath();
+      ctx.roundRect(-56 * scale, -bodyH / 2 - 24 * scale, 112 * scale, 25 * scale, [8 * scale, 8 * scale, 0, 0]);
+      const evfGrad = ctx.createLinearGradient(-56 * scale, 0, 56 * scale, 0);
+      evfGrad.addColorStop(0, "#242b37");
+      evfGrad.addColorStop(0.5, "#596578");
+      evfGrad.addColorStop(1, "#1b2029");
+      ctx.fillStyle = evfGrad;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(213, 221, 232, 0.42)";
+      ctx.stroke();
+
+      // Knurled top mode dial
+      ctx.beginPath();
+      ctx.rect(bodyW / 2 - 58 * scale, -bodyH / 2 - 12 * scale, 36 * scale, 12 * scale);
+      ctx.fillStyle = "#6e7b8f";
+      ctx.fill();
+
+      // Red anodized shutter release
+      ctx.beginPath();
+      ctx.roundRect(-bodyW / 2 + 20 * scale, -bodyH / 2 - 9 * scale, 26 * scale, 9 * scale, 2 * scale);
+      ctx.fillStyle = "#e54839";
+      ctx.fill();
+
+      // Machined stainless bayonet mount ring
+      ctx.beginPath();
+      ctx.arc(0, 0, 74 * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(215, 224, 236, 0.62)";
+      ctx.lineWidth = 5 * scale;
+      ctx.stroke();
+
+      // Glowing Full-Frame 44x33mm Medium-Format CMOS Image Sensor!
+      const sw = 82 * scale;
+      const sh = 62 * scale;
+      const sGrad = ctx.createLinearGradient(-sw / 2, -sh / 2, sw / 2, sh / 2);
+      sGrad.addColorStop(0, "#143832");
+      sGrad.addColorStop(0.45, "#2de0a8");
+      sGrad.addColorStop(0.75, "#3b82f6");
+      sGrad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = sGrad;
+      ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
+
+      if (rayIntensity > 0.05) {
+        ctx.shadowColor = "#3be8b0";
+        ctx.shadowBlur = 24 * rayIntensity;
+      }
+      ctx.strokeStyle = "#8ef7d4";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(-sw / 2, -sh / 2, sw, sh);
+      ctx.shadowBlur = 0;
+
+      ctx.restore();
+    }
+
+    function renderFrame() {
+      // Smooth spring-like wheel damping
+      curProgress += (targetProgress - curProgress) * 0.12;
+      const p = curProgress;
+
+      ctx.clearRect(0, 0, vw, vh);
+
+      // Determine active narrative phase (0..3)
+      const phaseIdx = p < 0.24 ? 0 : p < 0.52 ? 1 : p < 0.80 ? 2 : 3;
+      if (phaseIdx !== activePhaseIdx) {
+        activePhaseIdx = phaseIdx;
+        stageH1.textContent = phaseTexts[phaseIdx].title;
+        stageP.textContent = phaseTexts[phaseIdx].body;
+        stepBtns.forEach((b, i) => b.classList.toggle("active", i === phaseIdx));
+      }
+      progressFill.style.width = (p * 100).toFixed(1) + "%";
+
+      /* -------------------------------------------------------------------
+         4-STAGE SCROLL KINEMATICS
+         p in [0.00, 0.26]: Zoom in (0.94 -> 1.24), slight yaw (10° -> 22°), focus ring spin
+         p in [0.26, 0.54]: 3D Orbit rotation (22° -> 66° side profile), zoom settles (1.24 -> 1.02)
+         p in [0.54, 0.82]: Axial explosion of 5 optical groups + camera body
+         p in [0.82, 1.00]: Iris closes (f/1.2 -> f/8.0) + refracted emerald laser rays focus on CMOS
+         ------------------------------------------------------------------- */
+      const tZoom = smoothstep(0.0, 0.26, p);
+      const tOrbit = smoothstep(0.24, 0.56, p);
+      const tExplode = smoothstep(0.52, 0.82, p);
+      const tFocus = smoothstep(0.78, 0.98, p);
+
+      const scaleBase = Math.min(vw / 1180, vh / 740);
+      const zoom = lerp(0.96, 1.26, tZoom) * lerp(1.0, 0.82, tOrbit) * lerp(1.0, 0.94, tExplode);
+      const S = Math.max(0.46, scaleBase * zoom);
+
+      // Yaw angle in radians: negative sinY places camera mount on right and lens front facing left-viewer
+      const yawDeg = lerp(12, 24, tZoom) + lerp(0, 44, tOrbit) + pointerX * 4;
+      const yaw = (-yawDeg * Math.PI) / 180;
+      const pitch = ((lerp(4, 9, tOrbit) - pointerY * 4) * Math.PI) / 180;
+
+      const ringSpin = p * Math.PI * 3.4;
+      const openRatio = lerp(0.82, 0.26, tFocus);
+      const fNumber = lerp(1.2, 8.0, tFocus);
+
+      telemetry.textContent = `视角 ${Math.round(yawDeg)}° · 缩放 ${zoom.toFixed(2)}x · f/${fNumber.toFixed(1)}`;
+
+      // Center stage shifted right on desktop so copy on left never collides with hardware
+      const stageCx = vw > 860 ? vw * lerp(0.66, 0.69, tExplode) : vw * 0.52;
+      const stageCy = vw > 860 ? vh * 0.50 : vh * 0.58;
+
+      const exp = tExplode * 124 * S;
+
+      // Axial Z coordinates (z < 0 = toward camera body/sensor on right; z > 0 = toward front element on left)
+      const zBody = -135 * S - exp * 1.45;
+      const zRearGroup = -82 * S - exp * 0.85;
+      const zDoublet = -32 * S - exp * 0.35;
+      const zIris = 16 * S + exp * 0.15;
+      const zAsph = 68 * S + exp * 0.78;
+      const zHood = 116 * S + exp * 1.38;
+
+      // 1. Back-most layer: Mirrorless Camera Body & Glowing Medium-Format CMOS Sensor
+      drawCameraBodyAndSensor(stageCx, stageCy, zBody, yaw, pitch, S, tExplode * 0.5 + tFocus * 0.5);
+
+      // Helper to draw outer barrel shell (fades smoothly during explosion to reveal glass internals!)
+      const shellAlpha = 1 - smoothstep(0.50, 0.68, p) * 0.86;
+
+      // 2. Rear mount barrel + Rear Floating Glass Group
+      if (shellAlpha > 0.15) {
+        ctx.save();
+        ctx.globalAlpha = shellAlpha;
+        drawCylinderBand(stageCx, stageCy, zDoublet, zBody + 14 * S, 82 * S, 76 * S, yaw, pitch, { darkBody: true });
+        ctx.restore();
+      }
+      drawGlassElement(stageCx, stageCy, zRearGroup, 66 * S, yaw, pitch, "cyan", ringSpin, {
+        text: "浮动后组对焦镜片",
+        top: false
+      }, tExplode);
+
+      // 3. Aperture Ring Barrel + Achromatic Doublet
+      if (shellAlpha > 0.15) {
+        ctx.save();
+        ctx.globalAlpha = shellAlpha;
+        drawCylinderBand(stageCx, stageCy, zIris, zDoublet, 92 * S, 84 * S, yaw, pitch, {
+          knurled: true,
+          teeth: 60,
+          ringSpin: -ringSpin * 0.6,
+          scaleMarks: true
+        });
+        ctx.restore();
+      }
+      drawGlassElement(stageCx, stageCy, zDoublet, 74 * S, yaw, pitch, "emerald", -ringSpin, {
+        text: "低色散萤石胶合组",
+        top: true
+      }, tExplode);
+
+      // 4. 11-Blade Titanium Mechanical Aperture Iris
+      drawApertureIris(stageCx, stageCy, zIris, 78 * S, openRatio, yaw, pitch, tExplode);
+
+      // 5. Main 270° Knurled Titanium Focus Barrel + Dual Aspherical Element
+      if (shellAlpha > 0.15) {
+        ctx.save();
+        ctx.globalAlpha = shellAlpha;
+        drawCylinderBand(stageCx, stageCy, zHood - 12 * S, zIris, 102 * S, 94 * S, yaw, pitch, {
+          knurled: true,
+          teeth: 96,
+          ringSpin: ringSpin
+        });
+        ctx.restore();
+      }
+      drawGlassElement(stageCx, stageCy, zAsph, 88 * S, yaw, pitch, "emerald", ringSpin * 1.2, {
+        text: "双面非球面蓝宝石前组",
+        top: false
+      }, tExplode);
+
+      // 6. Front Hollow Anodized Filter Ring, Baffle Threads & Engraved Lens Bezel (never blocks front glass!)
+      {
+        const sinY = Math.sin(yaw);
+        const cosY = Math.cos(yaw);
+        const sinP = Math.sin(pitch);
+        const fx = stageCx + (zHood + 8 * S) * sinY;
+        const fy = stageCy - (zHood + 8 * S) * sinP * 0.35;
+        const outerRx = Math.max(8, 108 * S * Math.abs(cosY));
+        const outerRy = 108 * S;
+        const innerRx = Math.max(6, 88 * S * Math.abs(cosY));
+        const innerRy = 88 * S;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.45, shellAlpha);
+
+        // Hollow metallic filter bezel ring (even-odd fill rule leaves center 100% transparent!)
+        ctx.beginPath();
+        ctx.ellipse(fx, fy, outerRx, outerRy, 0, 0, Math.PI * 2);
+        ctx.ellipse(fx, fy, innerRx, innerRy, 0, 0, Math.PI * 2, true);
+        const bezelGrad = ctx.createLinearGradient(fx - outerRx, fy - outerRy, fx + outerRx, fy + outerRy);
+        bezelGrad.addColorStop(0, "#384152");
+        bezelGrad.addColorStop(0.3, "#141821");
+        bezelGrad.addColorStop(0.7, "#0b0d13");
+        bezelGrad.addColorStop(1, "#2a3240");
+        ctx.fillStyle = bezelGrad;
+        ctx.fill("evenodd");
+
+        // Concentric anti-reflective micro-baffle threads
+        [0.95, 0.90, 0.85].forEach((ratio, idx) => {
+          ctx.beginPath();
+          ctx.ellipse(fx, fy, outerRx * ratio, outerRy * ratio, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = idx === 0 ? "rgba(59, 232, 176, 0.65)" : "rgba(213, 221, 232, 0.22)";
+          ctx.lineWidth = idx === 0 ? 1.8 : 1;
+          ctx.stroke();
+        });
+
+        // Rotating engraved bezel lettering when viewing front/oblique
+        if (Math.abs(cosY) > 0.55) {
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.scale(Math.abs(cosY), 1);
+          ctx.rotate(ringSpin * 0.25);
+          const ringText = "AETHER OPTICS  ·  APO-PLANAR 50mm 1:1.2  ·  Ø77mm  ·  ";
+          ctx.font = `600 ${Math.max(8, Math.round(9.5 * S))}px Inter, sans-serif`;
+          ctx.fillStyle = "rgba(226, 234, 245, 0.72)";
+          const rText = 97 * S;
+          for (let k = 0; k < ringText.length; k++) {
+            const a = (k / ringText.length) * Math.PI * 2 - Math.PI * 0.5;
+            ctx.save();
+            ctx.rotate(a);
+            ctx.fillText(ringText[k], 0, -rText);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // 7. Refracted Optical Laser Rays piercing through exploded elements onto the CMOS sensor!
+      if (tExplode > 0.18) {
+        const rayAlpha = smoothstep(0.18, 0.55, tExplode);
+        const sinY = Math.sin(yaw);
+        const sinP = Math.sin(pitch);
+        const rayCount = 7;
+        const spread = 72 * S * openRatio;
+
+        for (let i = 0; i < rayCount; i++) {
+          const norm = (i / (rayCount - 1)) * 2 - 1;
+          const zIn = zHood + 62 * S;
+          const pts = [
+            [zIn, norm * spread * 1.18],
+            [zAsph, norm * spread * 1.05],
+            [zIris, norm * spread * 0.88],
+            [zDoublet, norm * spread * 0.68],
+            [zRearGroup, norm * spread * 0.42],
+            [zBody, norm * 4 * S * (1 - tFocus)]
+          ];
+
+          ctx.beginPath();
+          pts.forEach(([z, offY], idx) => {
+            const rx = stageCx + z * sinY;
+            const ry = stageCy - z * sinP * 0.35 + offY;
+            if (idx === 0) ctx.moveTo(rx, ry);
+            else ctx.lineTo(rx, ry);
+          });
+
+          const isOuter = Math.abs(norm) > 0.55;
+          ctx.strokeStyle = isOuter
+            ? `rgba(59, 232, 176, ${(rayAlpha * (0.35 + tFocus * 0.45)).toFixed(2)})`
+            : `rgba(218, 232, 250, ${(rayAlpha * (0.28 + tFocus * 0.38)).toFixed(2)})`;
+          ctx.lineWidth = isOuter ? 1.8 : 1.2;
+          ctx.stroke();
+        }
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    renderFrame();
+  </script>
+</body>
+</html>

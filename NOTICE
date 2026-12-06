@@ -1,0 +1,13 @@
+gemini-frontend-design-pro
+Copyright 2026 endlessYoung
+
+This project is a derivative work extending Google Gemini's
+`gemini-frontend-design` skill (v1.0.0, licensed under Apache-2.0):
+  https://github.com/google-gemini/demolab
+
+Additions and modifications in this repository include:
+- Repo Fact Pre-Read & Grill-me Frontier Decision Tree protocol (`references/grill-protocol.md`)
+- 5-Dimension `FRONTEND-SPEC` Hard Gate schema (`references/frontend-spec-template.yaml`)
+- Surface & Geometry Consistency Lock and Style Archetype Overrides (`references/surface-geometry-lock.md`)
+- Scroll-Driven 3D & Physics Motion Choreography guidelines (`references/motion-choreography.md`)
+- 6 standalone zero-dependency interactive HTML examples (`examples/`) and controlled A/B showcase assets (`showcase/`)

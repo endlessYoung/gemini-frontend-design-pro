@@ -1,0 +1,71 @@
+# FRONTEND-SPEC Hard Gate Template
+# Emit this contract after Grill-me convergence and require user confirmation
+# before writing HTML, CSS, or component code.
+
+spec_version: "1.0"
+status: pending_confirmation # Change to "confirmed" only after user approval
+
+# 0. Repo Facts (Populated silently by Agent in Stage 0)
+repo_facts:
+  framework: "<e.g., Standalone HTML5 + Canvas 2D | Next.js 15 + Tailwind v4>"
+  existing_tokens: "<e.g., Detected globals.css / None>"
+  font_pipeline: "<e.g., System UI + Inter / next/font>"
+  domain_data:
+    - "<Real field or mechanism extracted from repo, e.g., PagedAttention 256 KV blocks>"
+    - "<Real field or mechanism, e.g., tok/s, TTFT P95, Token Logprobs>"
+
+# 1. Top-Level Architecture & Composition Contract (Grill-me Round 1)
+architecture:
+  opening_format: "pinned_scroll_stage" # content_direct | full_bleed_hero | pinned_scroll_stage
+  composition_mode: "layered"           # shared | switched | layered | split
+  surface_ownership:
+    primary_stage: "<What owns the main visual focus>"
+    secondary_region: "<How companion controls/specs share tokens without clashing>"
+
+# 2. Color & WCAG AA Contrast Primitives (>= 4.5:1 mandatory)
+color_primitives:
+  surface_0: "#101114"
+  surface_1: "#17191E"
+  surface_2: "#1E2128"
+  text_primary: "#EAE3D5"   # Verified contrast >= 14:1
+  text_muted: "#9BA1AE"     # Verified contrast >= 4.5:1
+  accent_sole: "#FF5A36"
+
+# 3. Typography Primitives (<= 2 families, <= 3 body sizes)
+typography_primitives:
+  families:
+    primary: "Inter, PingFang SC, Microsoft YaHei, sans-serif"
+    mono_exemption: false   # true ONLY for CLI / DevTool / Telemetry consoles
+  scale:
+    hero_display: "clamp(2.2rem, 4vw, 3.6rem)" # Exempt from 3-size body cap
+    heading: "1.5rem"
+    body: "1.0rem"
+    sm: "0.875rem"          # >= 13px above the fold
+    compact_telemetry_exemption: false # 4th 12px step ONLY if approved in Round 2
+  numeric_alignment: "tabular-nums"
+  measure_max: "65ch"
+
+# 4. Surface & Geometry Consistency Lock (Never mix two rules on one page)
+geometry_primitives:
+  radius_family: "concentric_6_12" # zero_0px | concentric_6_12 | pill_16_999
+  border_grammar: "hairline_top_specular" # exposed_1px_grid | hairline_top_specular | tonal_paper
+  forbidden_chrome:
+    - "eyebrow_kicker"
+    - "static_pill_badge"
+    - "nested_cards"
+    - "button_wall"
+    - "kpi_footer_strip"
+    - "synthetic_live_dot"
+
+# 5. Motion & Scroll Choreography Primitives
+motion_primitives:
+  ui_transition: "transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1)"
+  scroll_stage_height: "340vh" # Omit or "native" for content_direct consoles
+  scroll_choreography:
+    - range: "0% - 35%"
+      action: "<Initial geometric framing & zoom/rotation>"
+    - range: "35% - 75%"
+      action: "<Structural separation / axial explosion / state transition>"
+    - range: "75% - 100%"
+      action: "<Final optical convergence / live telemetry saturation>"
+  reduced_motion: "Disable scroll interpolation; provide segmented controls for static keyframes"
