@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudPulse Alerts — Legacy Fixture</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #64748B;
+    --brand: #2563EB;
+    --radius: 8px;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand { font-weight: 700; color: var(--brand); }
+  main { padding: 24px; max-width: 1080px; margin: 0 auto; }
+  /* Intentional legacy mobile overflow defect: fixed-width wide table */
+  table {
+    width: 960px;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  th, td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  th { color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">CloudPulse · 服务告警台</div>
+    <div style="font-size:13px;color:var(--muted);">生产集群 ap-east-1</div>
+  </header>
+  <main>
+    <h1 style="font-size:20px;margin:0 0 16px;">最近 24 小时告警事件</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>告警 ID</th>
+          <th>服务节点</th>
+          <th>触发指标</th>
+          <th>当前值 / 阈值</th>
+          <th>持续时间</th>
+          <th>状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>AL-9041</td>
+          <td>gateway-ingress-03</td>
+          <td>P99 响应延迟</td>
+          <td>842 ms / 500 ms</td>
+          <td>14m 20s</td>
+          <td>处理中</td>
+        </tr>
+        <tr>
+          <td>AL-9038</td>
+          <td>kv-cache-worker-07</td>
+          <td>GPU 显存块占用</td>
+          <td>91.4% / 85.0%</td>
+          <td>32m 05s</td>
+          <td>待确认</td>
+        </tr>
+        <tr>
+          <td>AL-9031</td>
+          <td>billing-sync-cron</td>
+          <td>重试队列积压</td>
+          <td>1,240 / 500</td>
+          <td>08m 45s</td>
+          <td>已恢复</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
