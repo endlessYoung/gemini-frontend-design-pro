@@ -67,6 +67,12 @@ Both Group A and Group B use the same `gemini-frontend-design` baseline rules an
 
 ![INFER-BENCH Controlled A/B](./showcase/compare-inferbench.png)
 
+### v1.1.0 Upgrade Comparison (`evals` branch)
+
+Compared with `v1.0.0`, `v1.1.0` trims the 5 core skill files from 400 to **348 lines** (`-13%`), separates Implementation and Visual QA into distinct stages, removes dark/orange hardcoded defaults from the YAML template, and adds a 2-round repair cap plus a 5-line console check.
+
+In the isolated [`evals`](https://github.com/endlessYoung/gemini-frontend-design-pro/tree/evals) branch, headless Chrome smoke tests at `1280×720` and `390×844` confirm that `v1.1.0` removes template color bias on light-mode briefs, preserves existing repo tokens on refactors, and reduces mobile horizontal overflow from `+89px` / `+514px` to **`0px`** (full report: [`evals/results/smoke-report-v1.1.0.md`](https://github.com/endlessYoung/gemini-frontend-design-pro/blob/evals/results/smoke-report-v1.1.0.md)).
+
 ## Workflow
 
 For single-line copy edits or isolated bug fixes with no new layout or tokens, apply Stage 3 standards directly. For any new page, section, or visual redesign, follow all five stages:

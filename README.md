@@ -99,6 +99,12 @@ npx serve examples
 
 ![INFER-BENCH 控制变量对照](./showcase/compare-inferbench.png)
 
+### v1.1.0 升级对比（独立 `evals` 分支冒烟回归）
+
+相比 `v1.0.0`，`v1.1.0` 将核心 5 份规范文件从 400 行精简至 **348 行**（`-13%`），拆清了独立的编码实现与 Visual QA 阶段，去除了 YAML 模板中的暗灰/橙色硬编码偏置，并补齐了 2 轮自动修复上限与 5 行控制台检查脚本。
+
+在不污染主分支的独立 [`evals`](https://github.com/endlessYoung/gemini-frontend-design-pro/tree/evals) 分支中，通过无头 Chrome 在 `1280×720` 与 `390×844` 双视口实测了模板去偏置（T2 白色陶瓷硬件页）与既有项目重构（T4 浅蓝告警台）：`v1.1.0` 消除了暗色偏置与既有令牌覆写，移动端横向溢出从 `+89px` / `+514px` 降至 **`0px`**（完整报告与对比图见 [`evals/results/smoke-report-v1.1.0.md`](https://github.com/endlessYoung/gemini-frontend-design-pro/blob/evals/results/smoke-report-v1.1.0.md)）。
+
 ## 执行流程
 
 `SKILL.md` 采用渐进加载结构，入口文件负责主流程编排，详细规则拆放在 `references/` 中按阶段读取（仅改单处文案或局部 Bug 且不涉及新区块/新令牌时，直接遵循 Stage 3 规范跳过前两步）：
