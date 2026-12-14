@@ -69,10 +69,13 @@ Both Group A and Group B use the same `gemini-frontend-design` baseline rules an
 
 ## Workflow
 
-1. **Stage 0 — Repo Fact Pre-Read**: Read framework, tokens, fonts, and domain data schemas silently.
+For single-line copy edits or isolated bug fixes with no new layout or tokens, apply Stage 3 standards directly. For any new page, section, or visual redesign, follow all five stages:
+
+1. **Stage 0 — Repo Fact Pre-Read**: Silently inspect framework, tokens, fonts, and domain data schemas; preserve existing repo tokens by default.
 2. **Stage 1 — Grill-me Frontier Interview**: Lock `opening_format`, `composition_mode`, visual primitives, and motion scope in 1–2 rounds.
-3. **Stage 2 — `FRONTEND-SPEC` Gate**: Confirm the 5-dimension YAML contract before coding.
-4. **Stage 3 — Build & Visual Audit**: Reuse `:root` tokens consistently and inspect desktop (opening + scrolled keyframes) and mobile (`390×844`) renders.
+3. **Stage 2 — `FRONTEND-SPEC` Hard Stop Gate**: Confirm the concise 5-dimension YAML contract (with only 2 closed-set exemptions) before coding.
+4. **Stage 3 — Implementation**: Reuse `:root` / `@theme` tokens consistently with a single radius family, single border grammar, and zero forbidden chrome.
+5. **Stage 4 — Visual QA**: When browser tools are available, inspect desktop (opening + scrolled keyframes) and mobile (`390×844`) renders plus the 5-line overflow/console check, capping automatic `Fix → Recheck` at **2 rounds**; otherwise explicitly state `Visual QA: Skipped`.
 
 ## References
 

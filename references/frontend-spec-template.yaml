@@ -1,71 +1,50 @@
-# FRONTEND-SPEC Hard Gate Template
-# Emit this contract after Grill-me convergence and require user confirmation
-# before writing HTML, CSS, or component code.
+# FRONTEND-SPEC Hard Stop Gate (Stage 2)
+# Emit this concise contract after Stage 1 (Grill-me) and wait for explicit
+# user confirmation before writing HTML, CSS, or component code.
+# Replace all <...> placeholders with project-specific values.
 
 spec_version: "1.0"
-status: pending_confirmation # Change to "confirmed" only after user approval
+status: pending_confirmation # Set to "confirmed" only after user approval
 
-# 0. Repo Facts (Populated silently by Agent in Stage 0)
+# 0. Repo Facts (Populated silently in Stage 0; existing tokens are preserved by default)
 repo_facts:
-  framework: "<e.g., Standalone HTML5 + Canvas 2D | Next.js 15 + Tailwind v4>"
-  existing_tokens: "<e.g., Detected globals.css / None>"
-  font_pipeline: "<e.g., System UI + Inter / next/font>"
-  domain_data:
-    - "<Real field or mechanism extracted from repo, e.g., PagedAttention 256 KV blocks>"
-    - "<Real field or mechanism, e.g., tok/s, TTFT P95, Token Logprobs>"
+  framework: "<detected framework or standalone HTML>"
+  existing_tokens: "<detected CSS vars / Tailwind @theme / DESIGN.md, or none>"
+  font_pipeline: "<detected font setup or system stack>"
+  domain_data: ["<real API field, telemetry metric, or domain entity>"]
 
-# 1. Top-Level Architecture & Composition Contract (Grill-me Round 1)
+# 1. Architecture & Composition (Stage 1 Round 1)
 architecture:
-  opening_format: "pinned_scroll_stage" # content_direct | full_bleed_hero | pinned_scroll_stage
-  composition_mode: "layered"           # shared | switched | layered | split
+  opening_format: "<content_direct | full_bleed_hero | pinned_scroll_stage>"
+  composition_mode: "<shared | switched | layered | split>"
   surface_ownership:
-    primary_stage: "<What owns the main visual focus>"
-    secondary_region: "<How companion controls/specs share tokens without clashing>"
+    primary: "<main viewport focus>"
+    secondary: "<companion region or below-the-fold handoff>"
 
-# 2. Color & WCAG AA Contrast Primitives (>= 4.5:1 mandatory)
+# 2. Color & WCAG AA Contrast (>= 4.5:1 mandatory)
 color_primitives:
-  surface_0: "#101114"
-  surface_1: "#17191E"
-  surface_2: "#1E2128"
-  text_primary: "#EAE3D5"   # Verified contrast >= 14:1
-  text_muted: "#9BA1AE"     # Verified contrast >= 4.5:1
-  accent_sole: "#FF5A36"
+  surfaces: ["<surface_0 #hex>", "<surface_1 #hex>", "<surface_2 #hex>"]
+  text_primary: "<#hex (contrast >= 7:1)>"
+  text_muted: "<#hex (contrast >= 4.5:1)>"
+  accent_sole: "<#hex>"
 
-# 3. Typography Primitives (<= 2 families, <= 3 body sizes)
+# 3. Typography (<= 2 families, <= 3 body sizes, >= 13px above fold, <= 65ch)
 typography_primitives:
-  families:
-    primary: "Inter, PingFang SC, Microsoft YaHei, sans-serif"
-    mono_exemption: false   # true ONLY for CLI / DevTool / Telemetry consoles
-  scale:
-    hero_display: "clamp(2.2rem, 4vw, 3.6rem)" # Exempt from 3-size body cap
-    heading: "1.5rem"
-    body: "1.0rem"
-    sm: "0.875rem"          # >= 13px above the fold
-    compact_telemetry_exemption: false # 4th 12px step ONLY if approved in Round 2
+  primary_family: "<sans or serif stack>"
+  scale: { heading: "<rem>", body: "<rem>", sm: "<>= 0.8125rem>" }
   numeric_alignment: "tabular-nums"
-  measure_max: "65ch"
+  # Closed-set exemptions — OMIT unless explicitly approved in Stage 1 Round 2:
+  # mono_exemption: true          # CLI / DevTool / Telemetry consoles only
+  # compact_12px_exemption: true  # 4th 12px compact telemetry step only
 
-# 4. Surface & Geometry Consistency Lock (Never mix two rules on one page)
+# 4. Surface & Geometry Lock (Single family + single border grammar page-wide)
 geometry_primitives:
-  radius_family: "concentric_6_12" # zero_0px | concentric_6_12 | pill_16_999
-  border_grammar: "hairline_top_specular" # exposed_1px_grid | hairline_top_specular | tonal_paper
-  forbidden_chrome:
-    - "eyebrow_kicker"
-    - "static_pill_badge"
-    - "nested_cards"
-    - "button_wall"
-    - "kpi_footer_strip"
-    - "synthetic_live_dot"
+  radius_family: "<zero_0px | concentric_6_12 | pill_16_999>"
+  border_grammar: "<exposed_1px_grid | hairline_top_specular | tonal_paper>"
+  forbidden_chrome: ["eyebrow_kicker", "static_pill_badge", "nested_cards", "button_wall", "kpi_footer_strip", "synthetic_live_dot"]
 
-# 5. Motion & Scroll Choreography Primitives
+# 5. Motion & Scroll Choreography
 motion_primitives:
-  ui_transition: "transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1)"
-  scroll_stage_height: "340vh" # Omit or "native" for content_direct consoles
-  scroll_choreography:
-    - range: "0% - 35%"
-      action: "<Initial geometric framing & zoom/rotation>"
-    - range: "35% - 75%"
-      action: "<Structural separation / axial explosion / state transition>"
-    - range: "75% - 100%"
-      action: "<Final optical convergence / live telemetry saturation>"
-  reduced_motion: "Disable scroll interpolation; provide segmented controls for static keyframes"
+  ui_transition: "<explicit properties, 140-240ms, cubic-bezier(0.22, 1, 0.36, 1)>"
+  scroll_choreography: "<native | 320-420vh keyframes: 0-35% ..., 35-75% ..., 75-100% ...>"
+  reduced_motion: "<static keyframe controls / disabled interpolation>"
