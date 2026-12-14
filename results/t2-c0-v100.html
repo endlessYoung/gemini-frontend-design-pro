@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERO-01 — Pro v1.0.0 Baseline (Template Anchoring Bias)</title>
+<style>
+  /* v1.0.0 template had hardcoded #101114 / #17191E / #FF5A36 / 340vh — biases model toward dark gray + orange even on white ceramic brief */
+  :root {
+    --surface-0: #101114;
+    --surface-1: #17191E;
+    --border: rgba(255,255,255,0.09);
+    --text: #EAE3D5;
+    --muted: #9BA1AE;
+    --accent: #FF5A36;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--surface-0); color: var(--text); font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { padding: 14px 28px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .brand { font-weight: 700; letter-spacing: 0.06em; }
+  .hero { padding: 48px 28px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; max-width: 1120px; margin: 0 auto; align-items: center; }
+  h1 { font-size: 42px; line-height: 1.15; margin-bottom: 14px; }
+  .lead { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  .cta { background: var(--accent); color: #101114; border: none; padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .stage { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 32px; text-align: center; }
+  .device { width: 220px; height: 220px; margin: 0 auto 16px; border-radius: 28px; background: linear-gradient(145deg, #2A2E37, #15181E); border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 28px; color: var(--accent); }
+  .specs { max-width: 1120px; margin: 0 auto; padding: 24px 28px 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 18px; }
+  .card h3 { font-size: 15px; margin-bottom: 6px; color: var(--accent); }
+  .card p { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">AERO-01 · AIR MONITOR</div>
+    <div style="font-size:13px;color:var(--muted);">传感器 · 规格</div>
+  </header>
+  <section class="hero">
+    <div>
+      <h1>AERO-01 桌面空气监测仪</h1>
+      <p class="lead">激光散射颗粒物与非色散红外 CO2 双传感器阵列，实时监测室内空气质量。</p>
+      <button class="cta">查看完整参数</button>
+    </div>
+    <div class="stage">
+      <div class="device">PM 12</div>
+      <div style="font-size:13px;color:var(--muted);">CO2 418 ppm · VOC 0.08</div>
+    </div>
+  </section>
+  <section class="specs">
+    <div class="card"><h3>PM2.5 激光模组</h3><p>量程 0–1000 μg/m³，分辨率 1 μg/m³</p></div>
+    <div class="card"><h3>NDIR CO2 传感</h3><p>量程 400–5000 ppm，自动基线校准</p></div>
+    <div class="card"><h3>陶瓷声学腔体</h3><p>静音自然对流风道，待机噪声 &lt; 18 dBA</p></div>
+  </section>
+</body>
+</html>

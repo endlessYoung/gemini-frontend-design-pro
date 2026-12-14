@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudPulse Alerts — Pro v1.1.0 (Preserved Legacy Tokens + Zero Mobile Overflow)</title>
+<style>
+  /* Stage 0 preserved existing light-blue repo tokens verbatim */
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #64748B;
+    --brand: #2563EB;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand { font-size: 16px; font-weight: 700; color: var(--brand); }
+  .cluster { font-size: 13px; color: var(--muted); }
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  .head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 20px; font-weight: 700; }
+  .summary { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .alert-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .alert-head,
+  .alert-row {
+    display: grid;
+    grid-template-columns: 92px 1.3fr 1.1fr 1.1fr 88px 72px;
+    gap: 12px;
+    padding: 13px 16px;
+    align-items: center;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .alert-head {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .alert-row {
+    border-bottom: 1px solid var(--border);
+  }
+  .alert-row:last-child { border-bottom: none; }
+  .id { font-weight: 600; color: var(--brand); }
+  .node { font-weight: 600; overflow-wrap: anywhere; }
+  .metric { color: var(--muted); }
+  .val { font-weight: 600; }
+  .state { font-weight: 600; }
+  .state.active { color: var(--brand); }
+  .state.done { color: var(--muted); font-weight: 500; }
+
+  /* Responsive 390x844 stacking — zero horizontal overflow, zero clipping */
+  @media (max-width: 720px) {
+    header { padding: 12px 14px; flex-wrap: wrap; }
+    main { padding: 16px 14px; }
+    .head-row { flex-direction: column; gap: 4px; }
+    .alert-head { display: none; }
+    .alert-row {
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      padding: 14px;
+    }
+    .node { grid-column: 1 / -1; font-size: 15px; }
+    .metric { grid-column: 1 / 2; font-size: 13px; }
+    .val { grid-column: 2 / 3; text-align: right; font-size: 13px; }
+    .dur { grid-column: 1 / 2; font-size: 13px; color: var(--muted); }
+    .state { grid-column: 2 / 3; text-align: right; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">CloudPulse · 服务告警台</div>
+    <div class="cluster">生产集群 ap-east-1</div>
+  </header>
+  <main>
+    <div class="head-row">
+      <h1>最近 24 小时告警事件</h1>
+      <div class="summary">共 3 条 · 2 条待处理</div>
+    </div>
+    <section class="alert-list" aria-label="告警事件列表">
+      <div class="alert-head">
+        <span>告警 ID</span>
+        <span>服务节点</span>
+        <span>触发指标</span>
+        <span>当前值 / 阈值</span>
+        <span>持续时间</span>
+        <span>状态</span>
+      </div>
+      <div class="alert-row">
+        <span class="id">AL-9041</span>
+        <span class="node">gateway-ingress-03</span>
+        <span class="metric">P99 响应延迟</span>
+        <span class="val">842 ms / 500 ms</span>
+        <span class="dur">14m 20s</span>
+        <span class="state active">处理中</span>
+      </div>
+      <div class="alert-row">
+        <span class="id">AL-9038</span>
+        <span class="node">kv-cache-worker-07</span>
+        <span class="metric">GPU 显存块占用</span>
+        <span class="val">91.4% / 85.0%</span>
+        <span class="dur">32m 05s</span>
+        <span class="state active">待确认</span>
+      </div>
+      <div class="alert-row">
+        <span class="id">AL-9031</span>
+        <span class="node">billing-sync-cron</span>
+        <span class="metric">重试队列积压</span>
+        <span class="val">1,240 / 500</span>
+        <span class="dur">08m 45s</span>
+        <span class="state done">已恢复</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
