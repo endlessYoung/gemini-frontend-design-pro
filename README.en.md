@@ -34,7 +34,7 @@ git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.agen
 git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.claude/skills/gemini-frontend-design-pro
 ```
 
-Preview all 5 curated, zero-build-dependency flagship HTML demos locally:
+Preview all 4 curated, zero-build-dependency flagship HTML demos locally:
 
 ```bash
 cd gemini-frontend-design-pro
@@ -46,7 +46,7 @@ npx serve examples
 
 ## Examples
 
-All 5 curated flagship examples cover distinct archetypes (light hardware showcase, dark submersible + telemetry split, optical cutaway, high-density utility console, and Swiss architectural editorial) and pass headless Chrome audits at **`1440×860`, `1280×680`, and `390×844`** with **`0px` horizontal overflow, `0` clipped elements, and `0` console errors**.
+All 4 curated flagship examples cover distinct archetypes (light hardware showcase, dark submersible + telemetry split, optical cutaway, and high-density utility console) and pass headless Chrome audits at **`1440×860`, `1280×680`, and `390×844`** with **`0px` horizontal overflow, `0` clipped elements, and `0` console errors**.
 
 ### 1. AERO 01 Fanless Desktop Air Monitor (`v1.3.0` Showcase Flagship)
 
@@ -68,13 +68,13 @@ Source: [`examples/abyss4000-submersible.html`](./examples/abyss4000-submersible
 | --- | --- |
 | ![ABYSS-4000 Hero](./showcase/demo8-abyss4000-hero.jpg) | ![ABYSS-4000 Dive](./showcase/demo8-abyss4000-dive.jpg) |
 
-### 3. Additional Flagship Archetypes (Optics · Editorial · Telemetry Console)
+### 3. Additional Core Archetypes (Optical Cutaway · High-Density Console)
 
-| AETHER 50 Cinema Prime (Optical Cutaway) | MONOLITH Architecture (Swiss 0px Editorial) | INFER-BENCH Telemetry (Utility Console) |
-| --- | --- | --- |
-| Matched titanium studio hero + horizontal 9-element optical cutaway & live `f/1.2 → f/11` ray convergence (`-17.8%` output tokens) | Bundled concrete & Kyoto hinoki photography, zero hero banner, `320vh` axonometric sun-path stage (`0px` mobile overflow) | Zero-hero `content_direct` console with 256-block PagedAttention VRAM grid, dual waveforms & token Logprobs |
-| ![AETHER 50 Optics](./showcase/demo5-aether-v130.jpg) | ![MONOLITH](./showcase/demo2-monolith-v130.jpg) | ![INFER-BENCH](./showcase/demo7-inferbench-v130.jpg) |
-| [`aether-cinema-lens.html`](./examples/aether-cinema-lens.html) | [`monolith-museum.html`](./examples/monolith-museum.html) | [`inferbench-telemetry.html`](./examples/inferbench-telemetry.html) |
+| AETHER 50 Cinema Prime (Optical Cutaway) | INFER-BENCH Telemetry (Utility Console) |
+| --- | --- |
+| Matched titanium studio hero + horizontal 9-element optical cutaway & live `f/1.2 → f/11` ray convergence (`-17.8%` output tokens) | Zero-hero `content_direct` console with 256-block PagedAttention VRAM grid, dual waveforms & token Logprobs |
+| ![AETHER 50 Optics](./showcase/demo5-aether-v130.jpg) | ![INFER-BENCH](./showcase/demo7-inferbench-v130.jpg) |
+| [`aether-cinema-lens.html`](./examples/aether-cinema-lens.html) | [`inferbench-telemetry.html`](./examples/inferbench-telemetry.html) |
 
 ## Evolution & Upgrades
 
@@ -97,7 +97,6 @@ Full regression logs live on the isolated [`evals`](https://github.com/endlessYo
 | --- | --- | --- | --- |
 | `ABYSS-4000` | Flat Canvas sphere, boxed panels, progress bar, tiny 15px title | Matched studio hero + 4-layer cutaway + full-bleed portal + interactive CTD/SOFAR | `0` overflow/errors; `43px` HUD clearance at `1280×680` |
 | `AETHER 50` | Flat Canvas camera icon, redundant auto-demo button, progress bar | Studio hero + 9-element optical cutaway + ray convergence (`-17.8%` output tokens) | `0` overflow/errors; `87px` HUD clearance at `1280×680` |
-| `MONOLITH` | 2 broken image links (`2 console errors`), `+102px` mobile overflow | Bundled local photography + responsive masthead wrap + removed scroll cue | Overflow `+102px → 0px`; errors `2 → 0` |
 | `INFER-BENCH` | Header title collided with `ACTIVE SEQ` badge at 1440px; no `<h1>` | Added `<h1>`, tightened panel title with flex wrap, responsive mobile topbar | `0` overflow/collision/errors |
 
 ## Controlled A/B Comparison
@@ -161,12 +160,11 @@ gemini-frontend-design-pro/               # main branch (zero runtime dependenci
 ├── LICENSE                               # Apache-2.0 License
 ├── NOTICE                                # Upstream attribution & change log
 ├── references/                           # 4 progressive-load reference modules
-├── examples/                             # 5 curated zero-build-dependency flagship demos
+├── examples/                             # 4 curated zero-build-dependency flagship demos
 │   ├── aero01-flagship/                  # AERO 01 light hardware showcase + 5 studio renders
-│   ├── assets/                           # Local studio & architectural photos (ABYSS/AETHER/MONOLITH)
+│   ├── assets/                           # Local studio renders (ABYSS-4000 / AETHER 50)
 │   ├── abyss4000-submersible.html        # Dark submersible showcase + interactive CTD/SOFAR
 │   ├── aether-cinema-lens.html           # Optical horizontal 9-element cutaway
-│   ├── monolith-museum.html              # Swiss 0px architectural editorial + sun-path stage
 │   └── inferbench-telemetry.html         # Zero-hero high-density vLLM telemetry console
 └── showcase/                             # Hand-drawn ZH/EN diagrams, flagship stills & comparisons
 

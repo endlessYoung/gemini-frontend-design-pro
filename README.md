@@ -40,9 +40,9 @@ git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.agen
 git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.claude/skills/gemini-frontend-design-pro
 ```
 
-### 在本地预览全部 5 个精品内置示例
+### 在本地预览全部 4 个核心标杆示例
 
-`examples/` 下精选保留 5 个互不重合的零构建依赖 HTML 交互标杆（覆盖浅色展示、暗色深潜复合、光学拆解、工程控制台与建筑编辑部），直接用浏览器打开或启动静态服务即可查看：
+`examples/` 下精选保留 4 个互不重合的零构建依赖 HTML 交互标杆（覆盖浅色展示、暗色深潜复合、光学水平拆解与高密度工程控制台），直接用浏览器打开或启动静态服务即可查看：
 
 ```bash
 cd gemini-frontend-design-pro
@@ -61,7 +61,7 @@ npx serve examples
 
 ## 示例展示
 
-全部 5 个精选示例均已通过无头 Chrome 在 **`1440×860`、`1280×680`、`390×844`** 三档视口下实测验证：**`0px` 横向溢出、`0` 元素裁切、`0` Console Error**。
+全部 4 个核心标杆均已通过无头 Chrome 在 **`1440×860`、`1280×680`、`390×844`** 三档视口下实测验证：**`0px` 横向溢出、`0` 元素裁切、`0` Console Error**。
 
 ### 1. AERO 01 无风扇桌面空气监测仪（v1.3.0 展示型标杆）
 
@@ -83,13 +83,13 @@ npx serve examples
 | --- | --- |
 | ![ABYSS-4000 首屏](./showcase/demo8-abyss4000-hero.jpg) | ![ABYSS-4000 四层拆解](./showcase/demo8-abyss4000-dive.jpg) |
 
-### 3. 另外 3 个核心场景标杆（光学拆解 · 建筑编辑部 · 工程控制台）
+### 3. 另外 2 个核心原型标杆（光学水平拆解 · 零首屏工程控制台）
 
-| AETHER 50 电影定焦镜头（光学水平拆解） | MONOLITH 建筑光影头版（瑞士 0px 出版物） | INFER-BENCH 推理监控台（高密度控制台） |
-| --- | --- | --- |
-| 钛合金棚拍首屏 + 水平九片镜组爆炸拆解，去进度条与冗余按钮，滚轮联动 `f/1.2 → f/11` 光路合焦（输出代码反省 `17.8%`） | 本地高清清水混凝土与京都桧木摄影图，零首屏横幅直入瑞士头版，联动 `320vh` 轴测日照剖面（移动端 `0px` 溢出） | 零首屏大横幅直入 `content_direct`，预读后端字段直出 256 块 PagedAttention 显存矩阵、双轨波形与 Logprobs |
-| ![AETHER 50 光学拆解](./showcase/demo5-aether-v130.jpg) | ![MONOLITH 建筑光影](./showcase/demo2-monolith-v130.jpg) | ![INFER-BENCH 推理监控](./showcase/demo7-inferbench-v130.jpg) |
-| [`aether-cinema-lens.html`](./examples/aether-cinema-lens.html) | [`monolith-museum.html`](./examples/monolith-museum.html) | [`inferbench-telemetry.html`](./examples/inferbench-telemetry.html) |
+| AETHER 50 电影定焦镜头（暗色光学水平拆解） | INFER-BENCH 推理监控台（零首屏高密度控制台） |
+| --- | --- |
+| 钛合金棚拍首屏 + 水平九片镜组爆炸拆解，去进度条与冗余按钮，滚轮联动 `f/1.2 → f/11` 光路合焦（输出代码反省 `17.8%`） | 零首屏大横幅直入 `content_direct`，预读后端字段直出 256 块 PagedAttention 显存矩阵、双轨波形与 Logprobs |
+| ![AETHER 50 光学拆解](./showcase/demo5-aether-v130.jpg) | ![INFER-BENCH 推理监控](./showcase/demo7-inferbench-v130.jpg) |
+| [`aether-cinema-lens.html`](./examples/aether-cinema-lens.html) | [`inferbench-telemetry.html`](./examples/inferbench-telemetry.html) |
 
 ## 版本演进与升级对照
 
@@ -112,7 +112,6 @@ npx serve examples
 | --- | --- | --- | --- |
 | `ABYSS-4000` | Canvas 线框黑球、双边框卡片、底部进度条、型号缩为 15px 顶栏字 | 棚拍全幅首屏 + 四层垂直拆解 + 双向全宽舞台 + 可交互 CTD/SOFAR 剖面 | 全 `0` 溢出 / 报错，窄高屏标注净距 `43px` |
 | `AETHER 50` | 平面 Canvas 相机图标、多余自动演示按钮、底部进度条 | 钛合金棚拍 + 水平九片镜组拆解 + 实时光路合焦，代码反而减少 `17.8%` | 全 `0` 溢出 / 报错，窄高屏标注净距 `87px` |
-| `MONOLITH` | 2 处图片裂开（`2 Console Error`）、移动端 `+102px` 横向溢出 | 打包本地高清建筑摄影图 + 报头响应式折行 + 清理滚动提示词 | 溢出 `+102px → 0px`，报错 `2 → 0` |
 | `INFER-BENCH` | 1440px 左上标题与 `ACTIVE SEQ` 状态碰撞、缺少语义 `<h1>` | 补全 `<h1>`、收敛标题并放开折行间距、优化移动端顶栏 | 全 `0` 溢出 / 碰撞 / 报错 |
 
 ## 控制变量对照
@@ -182,12 +181,11 @@ gemini-frontend-design-pro/               # main 分支（零运行时依赖）
 │   ├── frontend-spec-template.yaml
 │   ├── surface-geometry-lock.md
 │   └── motion-choreography.md
-├── examples/                             # 5 个精选零构建依赖 HTML 标杆
+├── examples/                             # 4 个精选零构建依赖 HTML 标杆
 │   ├── aero01-flagship/                  # AERO 01 浅色硬件展示旗舰（含 5 张配套棚拍图）
-│   ├── assets/                           # ABYSS-4000 / AETHER 50 / MONOLITH 本地棚拍与建筑图
+│   ├── assets/                           # ABYSS-4000 / AETHER 50 本地棚拍与拆解图
 │   ├── abyss4000-submersible.html        # 暗色深潜展示 + CTD 遥测复合
 │   ├── aether-cinema-lens.html           # 暗色光学水平九片镜组拆解
-│   ├── monolith-museum.html              # 瑞士 0px 建筑出版物与轴测日照剖面
 │   └── inferbench-telemetry.html         # 零首屏高密度工程推理控制台
 └── showcase/                             # 中英文手绘流程图、精品静帧、A/B 与演进对照图
 
