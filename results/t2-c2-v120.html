@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERO-01 — Pro v1.2.0 (Celadon Mist Tonal Palette + Nano Banana 3 Render)</title>
+<style>
+  /* Cohesive Tonal Color System: Celadon Mist (same cool mineral-celadon lineage across all surfaces, lines, text & accent) */
+  :root {
+    --surface-0: #E5ECEA;
+    --surface-1: #F3F7F6;
+    --surface-2: #D9E4E1;
+    --grid-line: #C3D3CE;
+    --text-primary: #10211F;
+    --text-muted: #45615D;
+    --accent: #196B62;
+    --warn: #B85233;
+    --radius-sm: 0px;
+    --radius-lg: 0px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(229, 236, 234, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--grid-line);
+    padding: 13px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+  }
+  .brand-sq {
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--grid-line);
+    background: var(--surface-2);
+  }
+  .seg button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 180ms var(--ease), color 180ms var(--ease);
+    white-space: nowrap;
+  }
+  .seg button.active {
+    background: var(--text-primary);
+    color: var(--surface-1);
+    font-weight: 600;
+  }
+
+  /* Cohesive Editorial Hero: Typography + Seamless Nano Banana 3 Studio Render */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.28fr);
+    gap: 1px;
+    background: var(--grid-line);
+    border-bottom: 1px solid var(--grid-line);
+  }
+  .hero-copy {
+    background: var(--surface-1);
+    padding: 40px 32px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 3.8vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+  .sub {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 44ch;
+  }
+  .reading-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--grid-line);
+    border: 1px solid var(--grid-line);
+  }
+  .reading {
+    background: var(--surface-0);
+    padding: 14px 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .reading span {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .reading strong {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .reading strong.accent { color: var(--accent); }
+  .reading strong.warn { color: var(--warn); }
+
+  /* Studio Photograph Stage with Interactive SVG Callout Layer */
+  .photo-stage {
+    position: relative;
+    background: #E4ECEA;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 390px;
+  }
+  .photo-stage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 220ms var(--ease), transform 240ms var(--ease);
+  }
+  .photo-stage.schematic img {
+    transform: scale(1.03);
+    filter: contrast(0.96) saturate(0.92);
+  }
+  .callout-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms var(--ease);
+  }
+  .photo-stage.schematic .callout-svg {
+    opacity: 1;
+  }
+
+  /* Below-the-fold Exposed 1px Engineering Ledger (100% same Celadon Mist tokens) */
+  .ledger {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--grid-line);
+    border-bottom: 1px solid var(--grid-line);
+  }
+  .ledger-cell {
+    background: var(--surface-1);
+    padding: 26px 32px;
+  }
+  .ledger-cell h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 14px;
+    letter-spacing: 0.01em;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--grid-line);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .row span:first-child { color: var(--text-muted); }
+  .row span:last-child { font-weight: 600; color: var(--text-primary); }
+
+  @media (max-width: 860px) {
+    header { padding: 12px 14px; flex-wrap: wrap; }
+    .seg { width: 100%; }
+    .seg button { flex: 1; padding: 6px 6px; font-size: 12px; text-align: center; }
+    .hero-grid, .ledger { grid-template-columns: 1fr; }
+    .hero-copy, .ledger-cell { padding: 22px 14px; }
+    .photo-stage { min-height: 240px; }
+    .reading strong { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seg button, .photo-stage img, .callout-svg { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-sq"></span><span>AERO-01</span></div>
+    <div class="seg" role="tablist" aria-label="视图模式">
+      <button class="active" data-mode="0">外观整机</button>
+      <button data-mode="1">对流风道标注</button>
+      <button data-mode="2">高污染预警态</button>
+    </div>
+  </header>
+
+  <section class="hero-grid">
+    <div class="hero-copy">
+      <div>
+        <h1>氧化锆陶瓷<br>静音空气监测仪</h1>
+        <p class="sub">无风扇热压对流风道结合激光颗粒物与 NDIR 二氧化碳双传感模组，整页采用青瓷冰雾同色系与 0px 暴露式结构网格。</p>
+      </div>
+      <div class="reading-strip">
+        <div class="reading"><span>PM2.5</span><strong id="rPm" class="accent">11 μg/m³</strong></div>
+        <div class="reading"><span>CO₂ 浓度</span><strong id="rCo2">426 ppm</strong></div>
+        <div class="reading"><span>待机噪声</span><strong id="rDb">16.4 dBA</strong></div>
+      </div>
+    </div>
+
+    <div class="photo-stage" id="photoStage">
+      <img src="aero01-studio.jpg" alt="AERO-01 氧化锆陶瓷桌面空气监测仪棚拍实物图" />
+      <!-- Precision SVG overlay toggled in schematic / alert mode -->
+      <svg class="callout-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+        <!-- Top ventilation callout -->
+        <circle cx="408" cy="112" r="4" fill="#196B62"/>
+        <polyline points="408,112 520,66 645,66" fill="none" stroke="#196B62" stroke-width="1.5"/>
+        <text x="526" y="58" font-size="14" font-weight="600" fill="#10211F">顶部微孔热压对流阵列</text>
+        <!-- E-ink display callout -->
+        <circle cx="372" cy="186" r="4" fill="#196B62"/>
+        <polyline points="372,186 248,186 118,186" fill="none" stroke="#196B62" stroke-width="1.5"/>
+        <text x="118" y="178" font-size="14" font-weight="600" fill="#10211F">嵌入式低功耗墨水屏</text>
+        <!-- Ceramic base intake callout -->
+        <circle cx="482" cy="340" r="4" fill="#196B62"/>
+        <polyline points="482,340 562,340 690,340" fill="none" stroke="#196B62" stroke-width="1.5"/>
+        <text x="562" y="332" font-size="14" font-weight="600" fill="#10211F">底部激光散射进气腔</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="ledger">
+    <div class="ledger-cell">
+      <h2>激光颗粒物模组</h2>
+      <div class="row"><span>有效量程</span><span>0–1000 μg/m³</span></div>
+      <div class="row"><span>最小分辨率</span><span>1 μg/m³</span></div>
+      <div class="row"><span>激光波长</span><span>650 nm</span></div>
+    </div>
+    <div class="ledger-cell">
+      <h2>NDIR CO₂ 传感器</h2>
+      <div class="row"><span>有效量程</span><span>400–5000 ppm</span></div>
+      <div class="row"><span>读数精度</span><span>±30 ppm</span></div>
+      <div class="row"><span>采样周期</span><span>2.0 s</span></div>
+    </div>
+    <div class="ledger-cell">
+      <h2>氧化锆陶瓷壳体</h2>
+      <div class="row"><span>表面工艺</span><span>哑光未施釉素瓷</span></div>
+      <div class="row"><span>外形尺寸</span><span>98 × 98 × 64 mm</span></div>
+      <div class="row"><span>整机质量</span><span>410 g</span></div>
+    </div>
+  </section>
+
+<script>
+(() => {
+  const btns = [...document.querySelectorAll('.seg button')];
+  const stage = document.getElementById('photoStage');
+  const rPm = document.getElementById('rPm');
+  const rCo2 = document.getElementById('rCo2');
+  const rDb = document.getElementById('rDb');
+  const states = [
+    { pm: '11 μg/m³', co2: '426 ppm', db: '16.4 dBA', schematic: false, warn: false },
+    { pm: '16 μg/m³', co2: '498 ppm', db: '16.6 dBA', schematic: true, warn: false },
+    { pm: '86 μg/m³', co2: '1,420 ppm', db: '19.2 dBA', schematic: true, warn: true },
+  ];
+  btns.forEach((b, i) => b.addEventListener('click', () => {
+    btns.forEach((x, j) => x.classList.toggle('active', j === i));
+    const st = states[i];
+    rPm.textContent = st.pm;
+    rPm.className = st.warn ? 'warn' : 'accent';
+    rCo2.textContent = st.co2;
+    rDb.textContent = st.db;
+    stage.classList.toggle('schematic', st.schematic);
+  }));
+})();
+</script>
+</body>
+</html>
