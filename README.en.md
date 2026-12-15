@@ -13,7 +13,7 @@ A lightweight, spec-gated extension of Google's `gemini-frontend-design` (v1.0.0
 
 [Quick Start](#quick-start) · [Examples](#examples) · [Evolution & Upgrades](#evolution--upgrades) · [Controlled A/B](#controlled-ab-comparisons) · [Token Benchmark](#token-benchmark) · [Workflow](#workflow) · [Modules & Layout](#modules--layout)
 
-![gemini-frontend-design-pro v1.3.0 Five-Stage Workflow](./showcase/grill-spec-loop.png)
+![gemini-frontend-design-pro v1.3.0 Five-Stage Workflow](./showcase/grill-spec-loop-en.png)
 
 ## What Problems It Solves
 
