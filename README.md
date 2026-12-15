@@ -40,9 +40,9 @@ git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.agen
 git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.claude/skills/gemini-frontend-design-pro
 ```
 
-### 在本地预览全部 8 个内置示例
+### 在本地预览全部 5 个精品内置示例
 
-`examples/` 下包含 8 个零构建依赖的 HTML 交互示例及配套本地图片资源（无外部构建步骤），直接用浏览器打开或启动静态服务即可查看：
+`examples/` 下精选保留 5 个互不重合的零构建依赖 HTML 交互标杆（覆盖浅色展示、暗色深潜复合、光学拆解、工程控制台与建筑编辑部），直接用浏览器打开或启动静态服务即可查看：
 
 ```bash
 cd gemini-frontend-design-pro
@@ -61,7 +61,7 @@ npx serve examples
 
 ## 示例展示
 
-全部 8 个示例均已通过无头 Chrome 在 **`1440×860`、`1280×680`、`390×844`** 三档视口下实测验证：**`0px` 横向溢出、`0` 元素裁切、`0` Console Error**。
+全部 5 个精选示例均已通过无头 Chrome 在 **`1440×860`、`1280×680`、`390×844`** 三档视口下实测验证：**`0px` 横向溢出、`0` 元素裁切、`0` Console Error**。
 
 ### 1. AERO 01 无风扇桌面空气监测仪（v1.3.0 展示型标杆）
 
@@ -83,19 +83,13 @@ npx serve examples
 | --- | --- |
 | ![ABYSS-4000 首屏](./showcase/demo8-abyss4000-hero.jpg) | ![ABYSS-4000 四层拆解](./showcase/demo8-abyss4000-dive.jpg) |
 
-### 3. 其他 6 个场景示例（均已按 v1.3.0 核验与升级）
+### 3. 另外 3 个核心场景标杆（光学拆解 · 建筑编辑部 · 工程控制台）
 
-| AETHER 50 电影定焦镜头（v1.3.0 重构） | MONOLITH 建筑光影头版（v1.3.0 修复） | INFER-BENCH 推理监控台（v1.3.0 精修） |
+| AETHER 50 电影定焦镜头（光学水平拆解） | MONOLITH 建筑光影头版（瑞士 0px 出版物） | INFER-BENCH 推理监控台（高密度控制台） |
 | --- | --- | --- |
-| 换装钛合金棚拍首屏与水平九片镜组爆炸拆解，去进度条与冗余按钮，滚轮联动 `f/1.2 → f/11` 光路合焦（输出代码反省 `17.8%`） | 补齐本地清水混凝土与京都桧木摄影图，修复 2 处裂图与移动端 `+102px` 横向溢出，保留 `320vh` 轴测日照剖面 | 修复 1440px 左上标题与状态文字碰撞、补齐语义 `<h1>`，零首屏大横幅直出 256 块 PagedAttention 显存矩阵 |
+| 钛合金棚拍首屏 + 水平九片镜组爆炸拆解，去进度条与冗余按钮，滚轮联动 `f/1.2 → f/11` 光路合焦（输出代码反省 `17.8%`） | 本地高清清水混凝土与京都桧木摄影图，零首屏横幅直入瑞士头版，联动 `320vh` 轴测日照剖面（移动端 `0px` 溢出） | 零首屏大横幅直入 `content_direct`，预读后端字段直出 256 块 PagedAttention 显存矩阵、双轨波形与 Logprobs |
 | ![AETHER 50 光学拆解](./showcase/demo5-aether-v130.jpg) | ![MONOLITH 建筑光影](./showcase/demo2-monolith-v130.jpg) | ![INFER-BENCH 推理监控](./showcase/demo7-inferbench-v130.jpg) |
 | [`aether-cinema-lens.html`](./examples/aether-cinema-lens.html) | [`monolith-museum.html`](./examples/monolith-museum.html) | [`inferbench-telemetry.html`](./examples/inferbench-telemetry.html) |
-
-| RAYLINE 构建 DAG 与边缘地球 | FIELD-04 工业声学蓝图 | CHRONO-65 机械键盘分层联动 |
-| --- | --- | --- |
-| `6/12px` 同心圆角与顶部微内高光，DAG 拓扑过渡到 3D 旋转地球，清理冗余滚动进度提示与孤字换行 | `0px` 直角与暴露式 `1px` 网格，双卷盘、24 档步进旋钮与 3D FFT 频谱，替换为真实表头状态 | `layered` 共享骨架，左屏五层滚轮拆解联动右屏轴体力程曲线（保留作 A/B 控制变量基准） |
-| ![RAYLINE 开发者工具](./showcase/demo3-rayline.gif) | ![FIELD-04 工业声学](./showcase/demo4-field04.gif) | ![CHRONO-65 机械键盘](./showcase/demo6-chrono65.gif) |
-| [`rayline-devtool.html`](./examples/rayline-devtool.html) | [`field04-industrial.html`](./examples/field04-industrial.html) | [`chrono65-layered.html`](./examples/chrono65-layered.html) |
 
 ## 版本演进与升级对照
 
@@ -120,17 +114,12 @@ npx serve examples
 | `AETHER 50` | 平面 Canvas 相机图标、多余自动演示按钮、底部进度条 | 钛合金棚拍 + 水平九片镜组拆解 + 实时光路合焦，代码反而减少 `17.8%` | 全 `0` 溢出 / 报错，窄高屏标注净距 `87px` |
 | `MONOLITH` | 2 处图片裂开（`2 Console Error`）、移动端 `+102px` 横向溢出 | 打包本地高清建筑摄影图 + 报头响应式折行 + 清理滚动提示词 | 溢出 `+102px → 0px`，报错 `2 → 0` |
 | `INFER-BENCH` | 1440px 左上标题与 `ACTIVE SEQ` 状态碰撞、缺少语义 `<h1>` | 补全 `<h1>`、收敛标题并放开折行间距、优化移动端顶栏 | 全 `0` 溢出 / 碰撞 / 报错 |
-| `FIELD-04` / `RAYLINE` | 顶栏/底栏含 `SCROLL WHEEL` / `SCROLL PROGRESS` 提示词 | 替换为真实表头状态与构建遥测指标，消除单字换行孤字 | 全 `0` 溢出 / 报错 |
 
 ## 控制变量对照
 
-为验证 Grill-me 问询与 `FRONTEND-SPEC` 门禁的独立作用，以下两组对照保持完全相同的 `gemini-frontend-design` 基础规则与同一套色盘，唯一变量为编码前是否执行仓库事实预读、两轮问询与规格确认：
+为验证仓库事实预读、Grill-me 问询与 `FRONTEND-SPEC` 门禁的独立作用，下面这组对照保持完全相同的 `gemini-frontend-design` 基础规则与同一套浅灰/白实验室色盘，唯一变量为编码前是否执行仓库预读、两轮问询与规格确认：
 
-- **CHRONO-65（混合诉求收敛）**：问询记录见 [`grill-transcript-chrono.png`](./showcase/grill-transcript-chrono.png)。A 组未锁定组合方式，退化为静态图加三张参数卡；B 组锁定 `layered` 契约，在统一骨架内完成五层滚轮拆解与实时力程曲线联动。
-
-![CHRONO-65 控制变量对照](./showcase/compare-chrono65.png)
-
-- **INFER-BENCH（仓库事实预读）**：问询记录见 [`grill-transcript-infer.png`](./showcase/grill-transcript-infer.png)。A 组未读取后端字段，退化为通用总览横幅和总百分比进度条；B 组预读 `PagedAttention` 与 `Logprobs` 字段并获批 `12px` 等宽豁免后，直接映射为 256 块物理显存矩阵与双轨波形。
+- **INFER-BENCH（仓库事实预读 + 紧凑遥测豁免）**：完整问询记录见 [`grill-transcript-infer.png`](./showcase/grill-transcript-infer.png)。A 组未读取后端字段，退化为通用总览横幅和总百分比进度条；B 组预读 `PagedAttention` 与 `Logprobs` 字段并获批 `12px` 等宽豁免后，直接映射为 256 块物理显存矩阵与双轨波形。
 
 ![INFER-BENCH 控制变量对照](./showcase/compare-inferbench.png)
 
@@ -193,17 +182,14 @@ gemini-frontend-design-pro/               # main 分支（零运行时依赖）
 │   ├── frontend-spec-template.yaml
 │   ├── surface-geometry-lock.md
 │   └── motion-choreography.md
-├── examples/                             # 8 个零构建依赖 HTML 示例
-│   ├── aero01-flagship/                  # AERO 01 展示型旗舰（含 5 张配套棚拍图）
+├── examples/                             # 5 个精选零构建依赖 HTML 标杆
+│   ├── aero01-flagship/                  # AERO 01 浅色硬件展示旗舰（含 5 张配套棚拍图）
 │   ├── assets/                           # ABYSS-4000 / AETHER 50 / MONOLITH 本地棚拍与建筑图
-│   ├── abyss4000-submersible.html
-│   ├── aether-cinema-lens.html
-│   ├── monolith-museum.html
-│   ├── inferbench-telemetry.html
-│   ├── rayline-devtool.html
-│   ├── field04-industrial.html
-│   └── chrono65-layered.html
-└── showcase/                             # 五阶段流程图、示例静帧/动图、A/B 与升级前后对照图
+│   ├── abyss4000-submersible.html        # 暗色深潜展示 + CTD 遥测复合
+│   ├── aether-cinema-lens.html           # 暗色光学水平九片镜组拆解
+│   ├── monolith-museum.html              # 瑞士 0px 建筑出版物与轴测日照剖面
+│   └── inferbench-telemetry.html         # 零首屏高密度工程推理控制台
+└── showcase/                             # 中英文手绘流程图、精品静帧、A/B 与演进对照图
 
 evals 分支（独立孤立分支，不污染 main）
 ├── tasks.json & rubric.md                # 固定冒烟回归任务集与客观评分清单

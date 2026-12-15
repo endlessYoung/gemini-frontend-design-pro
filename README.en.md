@@ -11,7 +11,7 @@
 
 A lightweight, spec-gated extension of Google's `gemini-frontend-design` (v1.0.0, Apache-2.0) Agent Skill built around **Lightweight Skill + Strong Decision Gates + Verifiable Outputs**. All 5 core skill files stay strictly within **394 lines** (zero runtime dependencies on `main`), adding silent repo pre-reading, Grill-me frontier decision trees, a single `FRONTEND-SPEC` hard gate, Showcase vs. Utility art-direction splitting, matched studio photography with bidirectional full-bleed scroll portals, and 3-viewport bounded Visual QA.
 
-[Quick Start](#quick-start) · [Examples](#examples) · [Evolution & Upgrades](#evolution--upgrades) · [Controlled A/B](#controlled-ab-comparisons) · [Token Benchmark](#token-benchmark) · [Workflow](#workflow) · [Modules & Layout](#modules--layout)
+[Quick Start](#quick-start) · [Examples](#examples) · [Evolution & Upgrades](#evolution--upgrades) · [Controlled A/B](#controlled-ab-comparison) · [Token Benchmark](#token-benchmark) · [Workflow](#workflow) · [Modules & Layout](#modules--layout)
 
 ![gemini-frontend-design-pro v1.3.0 Five-Stage Workflow](./showcase/grill-spec-loop-en.png)
 
@@ -34,7 +34,7 @@ git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.agen
 git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.claude/skills/gemini-frontend-design-pro
 ```
 
-Preview all 8 zero-build-dependency HTML demos locally:
+Preview all 5 curated, zero-build-dependency flagship HTML demos locally:
 
 ```bash
 cd gemini-frontend-design-pro
@@ -46,7 +46,7 @@ npx serve examples
 
 ## Examples
 
-All 8 examples have been audited in headless Chrome at **`1440×860`, `1280×680`, and `390×844`** with **`0px` horizontal overflow, `0` clipped elements, and `0` console errors**.
+All 5 curated flagship examples cover distinct archetypes (light hardware showcase, dark submersible + telemetry split, optical cutaway, high-density utility console, and Swiss architectural editorial) and pass headless Chrome audits at **`1440×860`, `1280×680`, and `390×844`** with **`0px` horizontal overflow, `0` clipped elements, and `0` console errors**.
 
 ### 1. AERO 01 Fanless Desktop Air Monitor (`v1.3.0` Showcase Flagship)
 
@@ -68,19 +68,13 @@ Source: [`examples/abyss4000-submersible.html`](./examples/abyss4000-submersible
 | --- | --- |
 | ![ABYSS-4000 Hero](./showcase/demo8-abyss4000-hero.jpg) | ![ABYSS-4000 Dive](./showcase/demo8-abyss4000-dive.jpg) |
 
-### 3. Additional Demos (Audited & Upgraded under `v1.3.0`)
+### 3. Additional Flagship Archetypes (Optics · Editorial · Telemetry Console)
 
-| AETHER 50 Cinema Prime (`v1.3.0` Rebuilt) | MONOLITH Architecture (`v1.3.0` Fixed) | INFER-BENCH Telemetry (`v1.3.0` Polished) |
+| AETHER 50 Cinema Prime (Optical Cutaway) | MONOLITH Architecture (Swiss 0px Editorial) | INFER-BENCH Telemetry (Utility Console) |
 | --- | --- | --- |
-| Matched titanium studio hero + horizontal 9-element optical cutaway & live `f/1.2 → f/11` ray convergence (`-17.8%` output tokens) | Bundled concrete & Kyoto hinoki photography; eliminated 2 broken-image errors and `+102px` mobile overflow | Fixed header collision at 1440px, added semantic `<h1>`, direct 256-block PagedAttention VRAM grid |
+| Matched titanium studio hero + horizontal 9-element optical cutaway & live `f/1.2 → f/11` ray convergence (`-17.8%` output tokens) | Bundled concrete & Kyoto hinoki photography, zero hero banner, `320vh` axonometric sun-path stage (`0px` mobile overflow) | Zero-hero `content_direct` console with 256-block PagedAttention VRAM grid, dual waveforms & token Logprobs |
 | ![AETHER 50 Optics](./showcase/demo5-aether-v130.jpg) | ![MONOLITH](./showcase/demo2-monolith-v130.jpg) | ![INFER-BENCH](./showcase/demo7-inferbench-v130.jpg) |
 | [`aether-cinema-lens.html`](./examples/aether-cinema-lens.html) | [`monolith-museum.html`](./examples/monolith-museum.html) | [`inferbench-telemetry.html`](./examples/inferbench-telemetry.html) |
-
-| RAYLINE DevTool DAG & 3D Globe | FIELD-04 Industrial 0px Blueprint | CHRONO-65 Layered Keyboard |
-| --- | --- | --- |
-| Concentric `6/12px` dark precision workbench with scroll-driven DAG-to-globe transition; removed scroll-progress chrome | Strict `0px` Swiss exposed `1px` grid with tape reels, 24-detent dial & 3D FFT waterfall; replaced scroll cue with real metering | `layered` shared skeleton coupling 5-layer scroll disassembly with live switch force curves (A/B baseline) |
-| ![RAYLINE](./showcase/demo3-rayline.gif) | ![FIELD-04](./showcase/demo4-field04.gif) | ![CHRONO-65](./showcase/demo6-chrono65.gif) |
-| [`rayline-devtool.html`](./examples/rayline-devtool.html) | [`field04-industrial.html`](./examples/field04-industrial.html) | [`chrono65-layered.html`](./examples/chrono65-layered.html) |
 
 ## Evolution & Upgrades
 
@@ -105,13 +99,10 @@ Full regression logs live on the isolated [`evals`](https://github.com/endlessYo
 | `AETHER 50` | Flat Canvas camera icon, redundant auto-demo button, progress bar | Studio hero + 9-element optical cutaway + ray convergence (`-17.8%` output tokens) | `0` overflow/errors; `87px` HUD clearance at `1280×680` |
 | `MONOLITH` | 2 broken image links (`2 console errors`), `+102px` mobile overflow | Bundled local photography + responsive masthead wrap + removed scroll cue | Overflow `+102px → 0px`; errors `2 → 0` |
 | `INFER-BENCH` | Header title collided with `ACTIVE SEQ` badge at 1440px; no `<h1>` | Added `<h1>`, tightened panel title with flex wrap, responsive mobile topbar | `0` overflow/collision/errors |
-| `FIELD-04` / `RAYLINE` | `SCROLL WHEEL` / `SCROLL PROGRESS` chrome labels & CJK orphan wrap | Replaced with real hardware/telemetry readouts and balanced line wraps | `0` overflow/errors |
 
-## Controlled A/B Comparisons
+## Controlled A/B Comparison
 
-Both Group A and Group B use the exact same `gemini-frontend-design` baseline rules and palette. The sole variable is adding Repo Pre-Read, Grill-me confirmation, and the `FRONTEND-SPEC` gate:
-
-![CHRONO-65 Controlled A/B](./showcase/compare-chrono65.png)
+Both Group A and Group B share the exact same `gemini-frontend-design` baseline rules and light laboratory palette. The sole variable is adding Repo Fact Pre-Read, Grill-me confirmation, and the `FRONTEND-SPEC` gate (transcript: [`grill-transcript-infer.png`](./showcase/grill-transcript-infer.png)):
 
 ![INFER-BENCH Controlled A/B](./showcase/compare-inferbench.png)
 
@@ -170,11 +161,14 @@ gemini-frontend-design-pro/               # main branch (zero runtime dependenci
 ├── LICENSE                               # Apache-2.0 License
 ├── NOTICE                                # Upstream attribution & change log
 ├── references/                           # 4 progressive-load reference modules
-├── examples/                             # 8 zero-build-dependency HTML demos
-│   ├── aero01-flagship/                  # AERO 01 flagship showcase + 5 studio renders
+├── examples/                             # 5 curated zero-build-dependency flagship demos
+│   ├── aero01-flagship/                  # AERO 01 light hardware showcase + 5 studio renders
 │   ├── assets/                           # Local studio & architectural photos (ABYSS/AETHER/MONOLITH)
-│   └── *.html                            # 7 standalone interactive HTML demos
-└── showcase/                             # Workflow diagram, stills/GIFs, A/B & upgrade boards
+│   ├── abyss4000-submersible.html        # Dark submersible showcase + interactive CTD/SOFAR
+│   ├── aether-cinema-lens.html           # Optical horizontal 9-element cutaway
+│   ├── monolith-museum.html              # Swiss 0px architectural editorial + sun-path stage
+│   └── inferbench-telemetry.html         # Zero-hero high-density vLLM telemetry console
+└── showcase/                             # Hand-drawn ZH/EN diagrams, flagship stills & comparisons
 
 evals branch (isolated orphan branch)
 ├── tasks.json & rubric.md                # Smoke regression task suite & rubric
