@@ -5,6 +5,21 @@ below-the-fold sections devolve into generic cards), lock all four rules in
 `:root` before writing any component CSS. Never mix a second rule anywhere on
 the page.
 
+## 0. Cohesive Tonal Color Systems (When Palette Is Open)
+
+When the user does not specify exact colors, avoid generic gray-on-white or
+uncoordinated accent picks. Commit to **one cohesive tonal family** whose
+surfaces, borders, muted text, and accent share the same hue/material lineage
+(every pairing meets WCAG AA `>= 4.5:1`):
+
+| Tonal Family | `surface_0 / 1 / 2` | `text_primary / muted` | `accent_sole` | Best Fit |
+|---|---|---|---|---|
+| **Celadon Mist** | `#EDF1F0 / #F7F9F8 / #E1E8E6` | `#12201E / #4A605C` | `#1E6B61` | Ceramic/medical hardware, calm light consoles |
+| **Glacier Slate** | `#F1F5F9 / #FFFFFF / #E2E8F0` | `#0F172A / #475569` | `#1D4ED8` | Telemetry dashboards, technical docs, SaaS |
+| **Obsidian Brass** | `#090B0E / #11151B / #181E27` | `#F0ECE2 / #959CA8` | `#D4A359` | Precision hardware, audio/optical instruments |
+| **Graphite Cyan** | `#0B0E14 / #121722 / #1A2232` | `#F1F5F9 / #8B96A8` | `#2DD4BF` | DevTools, edge networks, CLI workspaces |
+| **Archival Pine** | `#F5F4EF / #FCFBF8 / #EAE7DC` | `#171C18 / #525B53` | `#2F5D46` | Editorial publications, architecture, essays |
+
 ## 1. Radius Family (Choose Exactly One)
 
 | Family | Tokens | Best Fit |

@@ -12,7 +12,7 @@ license: Apache-2.0
 metadata:
   author: endlessYoung
   upstream: google-gemini/demolab (gemini-frontend-design v1.0.0)
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Gemini Frontend Design Pro
@@ -89,11 +89,18 @@ unless explicitly approved by the user in Stage 1 Round 2.
 Execute strictly against the confirmed `FRONTEND-SPEC` with zero cross-section
 token drift:
 
-- **Visual Direction & Color**: Derive palette and materiality from the subject
-  (avoid reflexive warm-beige or dark slate + neon purple defaults). Keep
-  desktop navigation on one compact line with stronger brand presence than links;
-  let hero surfaces bleed to `y = 0` behind a borderless header. Define all
-  tokens in `:root` / `@theme` and reuse them 100% from top to footer.
+- **Visual Direction & Color**: Honor explicit palettes; when open, select one
+  cohesive tonal color system from `references/surface-geometry-lock.md` rather
+  than falling back to generic beige/gray or dark neon. Keep desktop navigation
+  on one compact line with stronger brand presence than links; let hero surfaces
+  bleed to `y = 0` behind a borderless header. Define all tokens in `:root` /
+  `@theme` and reuse them 100% from top to footer.
+- **Physical Visuals vs. Schematics**: For physical products, hardware
+  exteriors, architecture, or editorial photography, **use image generation
+  (e.g., Nano Banana 3 / `generate_image`)** harmonized to `surface_0`/`surface_1`
+  with local relative paths instead of drawing crude wireframe boxes on Canvas.
+  Reserve Canvas/SVG for interactive cutaways, waveforms, and live data
+  visualizations (or overlay interactive callouts on the generated render).
 - **Opening Format Fit**: Dashboards, telemetry consoles, docs, news, and
   utilities open directly into live content (`content_direct`) with zero `100vh`
   marketing banner. When a hero is earned, abandon generic `50/50` split
