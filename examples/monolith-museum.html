@@ -58,9 +58,10 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      flex-wrap: wrap;
       padding-bottom: 10px;
       border-bottom: 2px solid var(--border-strong);
-      gap: 16px;
+      gap: 8px 16px;
     }
 
     .wordmark {
@@ -74,7 +75,6 @@
     .edition-meta {
       font-size: var(--text-sm);
       color: var(--text-muted);
-      white-space: nowrap;
     }
 
     .section-tabs {
@@ -278,6 +278,11 @@
       .sun-sticky { grid-template-columns: 1fr; padding: 18px; gap: 16px; }
       .sun-editorial { border-right: none; padding-right: 0; }
       .atrium-canvas-wrap { height: 340px; }
+      .section-tabs { gap: 18px; flex-wrap: wrap; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .photo-frame img { transition: none !important; transform: none !important; }
     }
   </style>
 </head>
@@ -298,16 +303,16 @@
     <section class="frontpage">
       <article class="lead-story">
         <div class="photo-frame ratio-16-9">
-          <img id="leadImg" src="assets/monolith-lead.jpg" alt="清水混凝土美术馆中庭与水池光影" />
+          <img id="leadImg" src="assets/monolith/lead.jpg" alt="清水混凝土美术馆中庭与水池光影" />
         </div>
-        <div class="story-meta">建筑空间 · 封面长文（向下滚动进入三维光影剖面）</div>
+        <div class="story-meta">建筑空间 · 封面长文</div>
         <h1>当自然光成为美术馆唯一的照明系统</h1>
-        <p>放弃复杂的人工射灯矩阵，改用一道精确计算倾角的天窗切口，让清水混凝土中庭随太阳高度角产生连续呼吸的几何光柱。</p>
+        <p>放弃复杂的人工射灯矩阵，改用一道精确计算倾角的天窗切口，让清水混凝土中庭随太阳高度角产生连续变化的几何光柱。</p>
       </article>
 
       <aside class="side-feature">
         <div class="photo-frame ratio-4-3">
-          <img src="assets/monolith-side.jpg" alt="京都桧木与石灰岩茶室光影" />
+          <img src="assets/monolith/side.jpg" alt="京都桧木与石灰岩茶室光影" />
         </div>
         <div class="story-meta">材质观察 · 京都</div>
         <h2>桧木格栅与石灰岩地面的半室外边界</h2>

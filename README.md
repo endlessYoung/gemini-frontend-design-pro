@@ -9,7 +9,7 @@
 
 这是一个基于 Google 开源前端设计技能 `gemini-frontend-design`（v1.0.0, Apache-2.0）扩展而来的 Agent Skill。项目在保留原版基础视觉红线（字号档位限制、WCAG 对比度底线、剔除冗余装饰）的基础上，补齐了实际前端工程中常见的四个缺口：仓库上下文预读、决策树前置问询、前端设计原语规格门禁，以及滚轮与三维物理动效编排规范。
 
-[快速开始](#快速开始) · [示例展示](#示例展示) · [控制变量对照](#控制变量对照) · [执行流程](#执行流程) · [规范模块](#规范模块) · [目录结构](#目录结构)
+[快速开始](#快速开始) · [示例展示](#示例展示) · [控制变量与升级对照](#控制变量与升级对照) · [Token 消耗评测](#token-消耗评测) · [执行流程](#执行流程) · [规范模块](#规范模块) · [目录结构](#目录结构)
 
 ![Grill-me 与 FRONTEND-SPEC 执行闭环](./showcase/grill-spec-loop.png)
 
@@ -69,29 +69,31 @@ npx serve examples
 | --- | --- |
 | ![AERO 01 首屏](./showcase/demo9-aero01-hero.jpg) | ![AERO 01 内部结构拆解](./showcase/demo9-aero01-chamber.jpg) |
 
-### ABYSS-4000 深海载人潜器下潜控制台
+### ABYSS-4000 深海载人潜器下潜控制台（v1.3.0 重构）
 
-该示例按仓库完整流程（事实预读、Grill-me 决策确认、`FRONTEND-SPEC` 锁定、桌面与 `390×844` 移动端渲染复检）生成。页面采用 `380vh` 锁屏滚轮轨道驱动 `0m → 4000m` 下潜过程，联动展示 Ti-6Al-4V 耐压钛球壳的三维偏航与半剖应力环、`120kHz` 主动声呐海底地形扫描，以及右侧温盐深（CTD）和 SOFAR 声速剖面，滚至底部后自然衔接同色盘 `1px` 分隔线工程规格账本。
+按 `v1.3.0` 规范从零重构：抛弃了旧版的 Canvas 线框黑球、双边框卡片与底部进度条，改用 **Obsidian Brass** 单一暗色金属色系与 3 张同光影深海潜器棚拍图（全幅干船坞首屏、暗房整机、四层垂直爆炸拆解）。首屏突出型号 `ABYSS-4000` 与品类主标题；下滑进入 `360vh` 双向圆角↔全宽深黑下潜舞台，仅凭滚轮驱动 `0 m → 4,000 m` 下潜、四层钛合金耐压结构拆解与 `120 kHz` 主动声呐海底回扫，并衔接双层倒角相框内的可交互 CTD 温盐深 / SOFAR 声速剖面与水平线工程规格表。
 
 源码文件：[`examples/abyss4000-submersible.html`](./examples/abyss4000-submersible.html)
 
-![ABYSS-4000 深海载人潜器下潜控制台](./showcase/demo8-abyss4000.gif)
+| 干船坞全幅首屏（Obsidian Brass + 悬浮玻璃岛） | 双向全宽深黑下潜舞台（四层垂直拆解 + 实时深度/水压） |
+| --- | --- |
+| ![ABYSS-4000 首屏](./showcase/demo8-abyss4000-hero.jpg) | ![ABYSS-4000 四层拆解](./showcase/demo8-abyss4000-dive.jpg) |
 
 ### 其他场景示例
 
-| 光学硬件三维锁屏展示 | 零首屏横幅瑞士建筑光影 | 开发者工具 DAG 与边缘节点地球 |
+| AETHER 50 电影定焦镜头（v1.3.0 重构） | MONOLITH 建筑光影头版（v1.3.0 修复） | RAYLINE 构建 DAG 与边缘地球 |
 | --- | --- | --- |
-| `420vh` 滚轮控制镜头缩放、旋转、9 组镜片拆解与光圈收缩 | 取消大横幅直入瑞士编辑部头版，`320vh` 滚轮模拟中庭日照阴影 | `6/12px` 同心圆角与顶部微内高光，DAG 拓扑过渡到 3D 旋转地球 |
-| ![AETHER 电影镜头](./showcase/demo5-aether.gif) | ![MONOLITH 建筑光影](./showcase/demo2-monolith.gif) | ![RAYLINE 开发者工具](./showcase/demo3-rayline.gif) |
+| 换装钛合金棚拍首屏与水平九片镜组爆炸拆解，去进度条与冗余按钮，滚轮联动 `f/1.2 → f/11` 光路合焦 | 补齐本地清水混凝土与京都桧木摄影图，消除 2 处裂图与移动端 `+102px` 横向溢出，保留 `320vh` 轴测日照剖面 | `6/12px` 同心圆角与顶部微内高光，DAG 拓扑过渡到 3D 旋转地球，清理冗余进度提示 |
+| ![AETHER 50 光学拆解](./showcase/demo5-aether-v130.jpg) | ![MONOLITH 建筑光影](./showcase/demo2-monolith-v130.jpg) | ![RAYLINE 开发者工具](./showcase/demo3-rayline.gif) |
 | [`aether-cinema-lens.html`](./examples/aether-cinema-lens.html) | [`monolith-museum.html`](./examples/monolith-museum.html) | [`rayline-devtool.html`](./examples/rayline-devtool.html) |
 
-| 瑞士工业 0px 声学蓝图 | CHRONO-65 机械键盘分层联动 | INFER-BENCH 推理监控台 |
+| FIELD-04 工业声学蓝图 | CHRONO-65 机械键盘分层联动 | INFER-BENCH 推理监控台（v1.3.0 精修） |
 | --- | --- | --- |
-| `0px` 直角与暴露式 `1px` 网格，含双卷盘、24 档旋钮与 3D FFT 频谱 | `layered` 共享骨架，左屏五层滚轮拆解联动右屏轴体力程曲线 | 预读仓库指标后直出 256 块 PagedAttention 显存矩阵与 Logprobs |
+| `0px` 直角与暴露式 `1px` 网格，含双卷盘、24 档旋钮与 3D FFT 频谱，移除顶栏滚动提示词 | `layered` 共享骨架，左屏五层滚轮拆解联动右屏轴体力程曲线（A/B 对照基准原件） | 修复左上标题与状态文字碰撞，补齐语义 `<h1>`，直出 256 块 PagedAttention 显存矩阵与 Logprobs |
 | ![FIELD-04 工业声学](./showcase/demo4-field04.gif) | ![CHRONO-65 机械键盘](./showcase/demo6-chrono65.gif) | ![INFER-BENCH 推理监控](./showcase/demo7-inferbench.gif) |
 | [`field04-industrial.html`](./examples/field04-industrial.html) | [`chrono65-layered.html`](./examples/chrono65-layered.html) | [`inferbench-telemetry.html`](./examples/inferbench-telemetry.html) |
 
-## 控制变量对照
+## 控制变量与升级对照
 
 为了检验 Grill-me 问询与 `FRONTEND-SPEC` 门禁的实际效果，下面两组测试严格控制了变量：A 组与 B 组开启完全相同的 `gemini-frontend-design` 基础规则并使用同一套色盘，区别仅在于编码前是否经过仓库事实预读、两轮问询与规格确认。
 
@@ -120,6 +122,43 @@ npx serve examples
   - **真实产品文案与三视口复检**：禁用诗意化 AI 套话并检查中文单字孤字换行，验收覆盖 `1440×860`、`1280×680`（常见笔记本窗口高度）与 `390×844` 三档视口。
 
 完整冒烟测试与 `v1.0.0 → v1.1.0 → v1.3.0` 同题演进对照图存放在独立 [`evals`](https://github.com/endlessYoung/gemini-frontend-design-pro/tree/evals) 分支（见 [`evals/results/smoke-report-v1.3.0.md`](https://github.com/endlessYoung/gemini-frontend-design-pro/blob/evals/results/smoke-report-v1.3.0.md)）。
+
+### 历史示例按 `v1.3.0` 升级前后对照
+
+对仓库原有 7 个历史示例执行 `1440×860`、`1280×680` 与 `390×844` 三视口实测排查后，对 `ABYSS-4000`、`AETHER 50` 进行了完整展示型重构，修复了 `MONOLITH` 的 2 处裂图与移动端 `+102px` 溢出，并精修了 `INFER-BENCH` 标题碰撞以及 `FIELD-04` / `RAYLINE` 的冗余滚动提示。升级后全套 8 个示例在三档视口均达到 **`0px` 横向溢出、`0` 裁切、`0` Console Error**：
+
+![历史示例 v1.3.0 升级前后对照](./showcase/compare-examples-v130.jpg)
+
+| 示例 | 升级前主要问题 | `v1.3.0` 升级动作 | 三视口实测（1440 / 1280 / 390） |
+| --- | --- | --- | --- |
+| `ABYSS-4000` | Canvas 线框黑球、双边框卡片、底部进度条、型号缩为 15px 顶栏字 | 棚拍全幅首屏 + 四层垂直拆解 + 双向全宽舞台 + 可交互 CTD/SOFAR 剖面 | 全 `0` 溢出 / 报错，窄高屏标注净距 `43px` |
+| `AETHER 50` | 平面 Canvas 相机图标、多余自动演示按钮、底部进度条 | 钛合金棚拍 + 水平九片镜组拆解 + 实时光路合焦，代码反而减少 `17.8%` | 全 `0` 溢出 / 报错，窄高屏标注净距 `87px` |
+| `MONOLITH` | 2 处外部图片裂开（`2 Console Error`）、移动端 `+102px` 横向溢出 | 打包本地高清建筑摄影图 + 报头响应式折行 + 清理滚动提示词 | 溢出 `+102px → 0px`，报错 `2 → 0` |
+| `INFER-BENCH` | 1440px 下左上标题与 `ACTIVE SEQ` 状态碰撞、缺少语义 `<h1>` | 补全 `<h1>`、收敛标题并放开折行间距、优化移动端顶栏 | 全 `0` 溢出 / 碰撞 / 报错 |
+| `FIELD-04` / `RAYLINE` | 顶栏/底栏含 `SCROLL WHEEL` / `SCROLL PROGRESS` 提示词 | 替换为真实表头状态与构建遥测指标，消除孤字换行 | 全 `0` 溢出 / 报错 |
+
+## Token 消耗评测
+
+以下静态提示词与代码输出 Token 均使用 Python `tiktoken`（同时校验 `o200k_base` 与 `cl100k_base`）对 Git 真实提交直接测得，完整脚本与原始数据见 [`evals/results/token-benchmark-v1.3.0.md`](https://github.com/endlessYoung/gemini-frontend-design-pro/blob/evals/results/token-benchmark-v1.3.0.md)。
+
+### 1. 静态 Skill 提示词加载开销（`tiktoken o200k_base` 实测）
+
+由于本仓库采用**渐进式按需加载**（主入口 `SKILL.md` + 4 份按需 `references/`），不同任务的提示词开销差异显著：
+
+| Skill 版本与加载模式 | 文件行数 | `o200k_base` Tokens | `cl100k_base` Tokens | 相对 Google 原版变化 |
+| --- | ---: | ---: | ---: | ---: |
+| **Google 原版 `gemini-frontend-design` v1.0.0**（单文件整载） | 245 行 | `3,710` | `3,693` | 基线 |
+| **Pro `v1.3.0` · 局部修改模式**（仅载 `SKILL.md`） | 164 行 | **`2,187`** | **`2,172`** | **`-41.1%`**（更省） |
+| **Pro `v1.3.0` · 常规控制台/页面**（`SKILL.md` + 3 份基础参考） | 339 行 | `4,821` | `4,798` | `+29.9%`（`+1,111`） |
+| **Pro `v1.3.0` · 完整展示 + 滚轮动效**（全载 5 份核心文件） | 394 行 | `5,767` | `5,739` | `+55.4%`（`+2,057`） |
+| *参考：Pro `v1.0.0` 全载 5 文件* | 400 行 | `5,280` | `5,269` | `+42.3%` |
+| *参考：Pro `v1.1.0` 全载 5 文件（架构瘦身版）* | 348 行 | `4,748` | `4,727` | `+28.0%` |
+
+### 2. 真实页面输出 Token 与返工成本分析
+
+- **用棚拍图替代手写 Canvas 几何反而省输出 Token**：以 `AETHER 50` 为例，旧版手写 400 行 Canvas 相机/镜头绘制代码共消耗 **`12,035` 输出 Tokens**；`v1.3.0` 改用同光影棚拍拆解图配合轻量光路 Canvas 后，单页总输出降至 **`9,890` Tokens（`-17.8%`）**，观感大幅跃升同时输出更省。
+- **全功能旗舰展示页的输出增量**：`ABYSS-4000` 从旧版单屏控制台（`11,710` Tokens）扩展为 5 段式全幅展示 + 四层拆解 + 声呐 + 可交互 CTD/SOFAR 剖面（`16,232` Tokens，`+38.6%`）；`AERO 01` 旗舰页为 `17,314` Tokens。
+- **单次会话总 Token 账（基于实测值的工程估算）**：`v1.3.0` 完整 5 文件比 Google 原版多出约 **`+2,057`** 静态输入 Token，加上 1–2 轮 Grill-me 与 `FRONTEND-SPEC` 确认（约 `800–1,200` Tokens），前期总增量约 **`3,000` Tokens**。但在复杂页面上，若缺少规格门禁导致首版配色跑偏或移动端溢出而触发 1–2 轮整页返工（每轮重传上下文并重写代码通常消耗 **`15,000–35,000` Tokens**），前置 3,000 Token 的门禁投入即可明显降低交付总成本。
 
 ## 执行流程
 

@@ -304,7 +304,7 @@
     <div class="sticky-shell" id="top">
       <div class="stage-header">
         <h1 id="mainH1">把全栈构建压缩到毫秒级反馈</h1>
-        <p id="mainSub">向下滚动滚轮：从本地增量编译 DAG 依赖图平滑过渡到全球三维边缘节点脉冲路由网。</p>
+        <p id="mainSub">本地增量编译 DAG 依赖图，并发分发至全球 38 个边缘节点。</p>
       </div>
 
       <section class="surface-card workbench-card" aria-label="分布式构建与三维边缘网格">
@@ -355,8 +355,8 @@
       </section>
 
       <div class="bottom-hud">
-        <span id="hudLeft">STAGE: INCREMENTAL BUILD DAG</span>
-        <span id="hudRight">SCROLL PROGRESS 0% · 60 FPS</span>
+        <span id="hudLeft">STAGE 01 · INCREMENTAL AST &amp; DAG CACHE</span>
+        <span id="hudRight">CACHE 98.6% · 38 PoPs · 12 ms TTFB</span>
       </div>
     </div>
   </main>
@@ -470,7 +470,12 @@
       const stageIdx = p < 0.34 ? 0 : p < 0.74 ? 1 : 2;
       stepCards.forEach((c, i) => c.classList.toggle("active", i === stageIdx));
       document.getElementById("typedCmd").textContent = cmds[stageIdx];
-      document.getElementById("hudRight").textContent = `SCROLL PROGRESS ${Math.round(p * 100)}% · 60 FPS`;
+      const stageMetrics = [
+        "CACHE 98.6% · 2 DIRTY NODES · 380 ms",
+        "REPLICATED 38 PoPs · 142 KB BUNDLE",
+        "ANYCAST LIVE · 12 ms TTFB · 0 DROPPED"
+      ];
+      document.getElementById("hudRight").textContent = stageMetrics[stageIdx];
 
       if (stageIdx === 0) {
         document.getElementById("hudLeft").textContent = "STAGE 01 · INCREMENTAL AST & DAG CACHE";

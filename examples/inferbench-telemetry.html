@@ -95,6 +95,12 @@
       font-size: 1rem;
     }
 
+    .brand h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
     .status-dot {
       width: 9px;
       height: 9px;
@@ -180,6 +186,8 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 14px;
       padding-bottom: 8px;
       margin-bottom: 10px;
       border-bottom: 1px solid var(--bg-subtle);
@@ -195,6 +203,7 @@
       font-size: var(--text-xs);
       color: var(--teal);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     canvas {
@@ -252,6 +261,9 @@
     .tok-low { background-color: rgba(217, 119, 6, 0.18); color: #b45309; }
 
     @media (max-width: 860px) {
+      .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .batch-control { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+      .batch-control button { padding: 6px 4px; font-size: 11px; }
       .kpi-strip { grid-template-columns: repeat(2, 1fr); }
       .console-grid { grid-template-columns: 1fr; }
     }
@@ -263,7 +275,7 @@
       <header class="topbar">
         <div class="brand">
           <span class="status-dot"></span>
-          <span>INFER-BENCH · vLLM Engine Telemetry</span>
+          <h1>INFER-BENCH · vLLM Engine Telemetry</h1>
         </div>
         <div class="batch-control" role="tablist" aria-label="并发批次负载">
           <button type="button" class="active" data-load="0.12">Batch 4 · 低负载</button>
@@ -295,8 +307,8 @@
         <!-- Left: Live PagedAttention Physical VRAM Block Table -->
         <article class="panel">
           <div class="panel-head">
-            <h2>PagedAttention GPU 显存块分配矩阵（256 Physical Blocks）</h2>
-            <span id="blockStatus">ACTIVE SEQ: 04 · ZERO FRAGMENTATION</span>
+            <h2>PagedAttention GPU 显存块矩阵（256 块）</h2>
+            <span id="blockStatus">ACTIVE SEQ: 04 · ZERO FRAG</span>
           </div>
           <canvas id="vramCanvas"></canvas>
           <div class="legend-row">
@@ -311,7 +323,7 @@
         <div class="right-stack">
           <article class="panel">
             <div class="panel-head">
-              <h2>吞吐量与首字延迟双轨曲线（滚轮调节并发压力）</h2>
+              <h2>吞吐量与首字延迟双轨曲线</h2>
               <span id="waveStat">CUDA GRAPH: ENABLED</span>
             </div>
             <canvas id="waveCanvas"></canvas>

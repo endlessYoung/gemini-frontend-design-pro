@@ -1,1092 +1,775 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AETHER 50mm f/1.2 — 滚轮驱动三维光学镜头拆解舞台</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-void: #050609;
-      --bg-surface: #0b0e14;
-      --text-primary: #f3f6fa;
-      --text-muted: #8b96a8;
-      --titanium: #d5dde8;
-      --emerald: #3be8b0;
-      --cyan: #5caeff;
-      --border: rgba(213, 221, 232, 0.14);
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHER 50 — 中画幅电影定焦镜头</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0C0F;
+    --bg-steel: #10141A;
+    --bg-abyss: #050709;
+    --ink: #F2EFE9;
+    --ink-muted: #98A0AC;
+    --hairline: rgba(242, 239, 233, 0.11);
+    --hairline-strong: rgba(242, 239, 233, 0.18);
+    --accent: #6CC4AE;
+    --brass: #D4A359;
+    --font-serif: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", Consolas, monospace;
+    --ease-mass: cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-      --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--bg); }
 
-      /* Strict 3-size body discipline below hero */
-      --text-heading: 1.85rem;
-      --text-body: 1rem;
-      --text-sm: 0.875rem;
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: background-color 850ms var(--ease-mass);
+  }
 
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    }
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  /* Detached Floating Glass Island Navigation */
+  .nav-island {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 8px 10px 8px 24px;
+    border-radius: 999px;
+    background: rgba(16, 20, 26, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(242, 239, 233, 0.14);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
 
-    html {
-      background-color: var(--bg-void);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 16px;
-      line-height: 1.65;
-    }
+  .nav-brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
 
-    body {
-      overflow-x: hidden;
-      font-variant-numeric: tabular-nums;
-    }
+  .nav-links { display: flex; align-items: center; gap: 22px; }
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 180ms var(--ease-mass);
+    white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); }
 
-    a { color: inherit; text-decoration: none; }
+  .btn-island {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px 7px 16px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #090B0E;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 200ms var(--ease-mass);
+  }
+  .btn-island:hover { background: #FFFFFF; }
+  .btn-orb {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(9, 11, 14, 0.12);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+  }
 
-    /* Fixed single-line header at y = 0 */
-    .header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px clamp(24px, 4.5vw, 56px);
-      border-bottom: 1px solid transparent;
-      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
-    }
+  /* SECTION 1: Full-Bleed Titanium Studio Hero */
+  .hero {
+    position: relative;
+    min-height: 100dvh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: #06080A;
+  }
 
-    .header.is-scrolled {
-      background-color: rgba(5, 6, 9, 0.82);
-      backdrop-filter: blur(14px);
-      border-bottom-color: var(--border);
-    }
+  .hero-media { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 66% 50%;
+    transform: scale(1.08);
+    opacity: 0;
+    transition: transform 1400ms var(--ease-mass), opacity 900ms var(--ease-mass);
+  }
+  body.loaded .hero-media img { transform: scale(1.01); opacity: 1; }
 
-    .brand {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      white-space: nowrap;
-    }
+  .hero-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(100deg, rgba(6, 8, 10, 0.86) 0%, rgba(6, 8, 10, 0.45) 38%, rgba(6, 8, 10, 0) 64%);
+    pointer-events: none;
+  }
 
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      list-style: none;
-    }
+  .mask-line { display: block; overflow: hidden; }
+  .mask-line > span {
+    display: block;
+    transform: translateY(108%);
+    opacity: 0;
+    transition: transform 960ms var(--ease-mass), opacity 760ms var(--ease-mass);
+  }
+  body.loaded .mask-line > span { transform: translateY(0); opacity: 1; }
+  body.loaded .mask-line.d2 > span { transition-delay: 130ms; }
 
-    .nav button,
-    .nav a {
-      background: none;
-      border: none;
-      font-family: inherit;
-      font-size: var(--text-sm);
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: color 160ms var(--ease-out);
-    }
+  .hero-stagger {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 820ms var(--ease-mass), transform 820ms var(--ease-mass);
+  }
+  body.loaded .hero-stagger { opacity: 1; transform: translateY(0); }
+  body.loaded .hero-stagger.s2 { transition-delay: 250ms; }
+  body.loaded .hero-stagger.s3 { transition-delay: 350ms; }
+  body.loaded .hero-stagger.s4 { transition-delay: 450ms; }
 
-    .nav button:hover,
-    .nav a:hover {
-      color: var(--text-primary);
-    }
+  .hero-inner {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 136px 56px 46px;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
 
-    /* =====================================================================
-       420vh SCROLL-DRIVEN PINNED STAGE
-       Wheel scrolling drives 3D camera/lens zoom, rotation, explosion & iris
-       ===================================================================== */
-    .scroll-track {
-      position: relative;
-      height: 420vh;
-      width: 100%;
-    }
+  .hero-copy { max-width: 560px; margin-top: 3vh; }
 
-    .sticky-stage {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      width: 100%;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 88px clamp(24px, 4.5vw, 56px) 36px;
-      background:
-        radial-gradient(ellipse 62% 54% at 58% 50%, rgba(59, 232, 176, 0.08) 0%, rgba(92, 174, 255, 0.04) 38%, rgba(5, 6, 9, 0) 72%),
-        #050609;
-    }
+  .hero-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
+    margin-bottom: 26px;
+  }
 
-    canvas#lensStage {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      display: block;
-    }
+  .hero-model {
+    display: block;
+    font-size: clamp(3.5rem, 7.4vw, 6.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
 
-    /* Dynamic scroll-synced copy overlay */
-    .stage-copy-layer {
-      position: relative;
-      z-index: 3;
-      pointer-events: none;
-      margin-top: auto;
-      margin-bottom: auto;
-      max-width: 370px;
-    }
+  .hero-product-name {
+    display: block;
+    font-size: clamp(1.65rem, 2.9vw, 2.55rem);
+    line-height: 1.26;
+    letter-spacing: 0.02em;
+    color: rgba(242, 239, 233, 0.86);
+    margin-top: 10px;
+  }
 
-    .phase-panel {
-      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
-    }
+  .hero-tagline { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+  .hero-sub { font-size: 15px; line-height: 1.78; color: var(--ink-muted); max-width: 34ch; }
 
-    .phase-panel h1 {
-      font-size: clamp(2.1rem, 3.5vw, 3.1rem);
-      font-weight: 700;
-      line-height: 1.12;
-      letter-spacing: -0.035em;
-      margin-bottom: 16px;
-      background: linear-gradient(180deg, #ffffff 20%, #9aa7b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+  .hero-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-top: 12px;
+  }
 
-    .phase-panel h2 {
-      font-size: var(--text-heading);
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.03em;
-      margin-bottom: 12px;
-      color: var(--text-primary);
-    }
+  .hero-metrics { display: flex; gap: 44px; font-variant-numeric: tabular-nums; }
+  .hero-metric span { display: block; font-size: 12px; color: var(--ink-muted); margin-bottom: 3px; }
+  .hero-metric strong {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
 
-    .phase-panel p {
-      font-size: var(--text-body);
-      color: var(--text-muted);
-      max-width: 36ch;
-      margin-bottom: 24px;
-    }
+  .hero-caption {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(16, 20, 26, 0.80);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(242, 239, 233, 0.16);
+    white-space: nowrap;
+  }
 
-    .cta-primary {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      padding: 12px 26px;
-      background: linear-gradient(180deg, #f5f8fb 0%, #c7d2e0 100%);
-      color: #050609;
-      font-size: var(--text-body);
-      font-weight: 600;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
-    }
+  /* SECTION 2: Monumental Optical Statement */
+  .statement-sec { padding: 148px 56px 132px; }
+  .statement-wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 72px;
+    align-items: end;
+  }
 
-    .cta-primary:hover {
-      transform: translateY(-2px);
-      opacity: 0.92;
-    }
+  .monumental-num { display: flex; flex-direction: column; gap: 12px; }
+  .monumental-num .num-label { font-size: 13px; color: var(--ink-muted); letter-spacing: 0.05em; }
+  .monumental-num .num-row { display: flex; align-items: baseline; gap: 16px; line-height: 0.92; }
+  .monumental-num .big {
+    font-family: var(--font-serif);
+    font-size: clamp(5.4rem, 12.8vw, 11.4rem);
+    font-weight: 300;
+    letter-spacing: -0.045em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .monumental-num .unit {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 2.8vw, 2.5rem);
+    font-style: italic;
+    color: var(--accent);
+  }
 
-    /* Bottom horizon bar: interactive phase scrubber + real-time optical readout */
-    .stage-horizon {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 24px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-    }
+  .statement-essay h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 2.8vw, 2.55rem);
+    font-weight: 400;
+    line-height: 1.28;
+    margin-bottom: 18px;
+    font-variant-numeric: lining-nums;
+  }
+  .statement-essay p { font-size: 15.5px; color: var(--ink-muted); max-width: 44ch; }
 
-    .stage-steps {
-      display: inline-flex;
-      gap: 24px;
-    }
+  /* SECTION 3: 340vh Bidirectional Full-Bleed Optical Exploded Portal */
+  .optics-sec { position: relative; height: 340vh; }
+  .optics-sticky { position: sticky; top: 0; height: 100dvh; width: 100%; overflow: hidden; }
+  .optics-portal {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-abyss);
+    overflow: hidden;
+    clip-path: inset(34px 80px 34px 80px round 36px);
+    will-change: clip-path;
+  }
+  .optics-stage { position: relative; width: 100%; height: 100%; }
 
-    .step-btn {
-      background: none;
-      border: none;
-      font-family: inherit;
-      font-size: var(--text-sm);
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 4px 0;
-      position: relative;
-      transition: color 160ms var(--ease-out);
-    }
+  #rayCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 4;
+    cursor: default;
+  }
 
-    .step-btn.active {
-      color: var(--emerald);
-      font-weight: 600;
-    }
+  .lens-stage {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    height: min(460px, 60dvh, 42vw);
+    aspect-ratio: 4 / 3;
+    z-index: 2;
+    pointer-events: none;
+    mix-blend-mode: lighten;
+    -webkit-mask-image: radial-gradient(ellipse 49% 48% at 50% 50%, #000 54%, transparent 96%);
+    mask-image: radial-gradient(ellipse 49% 48% at 50% 50%, #000 54%, transparent 96%);
+  }
+  .lens-stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    will-change: opacity, transform;
+  }
 
-    .progress-track {
-      flex: 1;
-      max-width: 260px;
-      height: 2px;
-      background-color: rgba(213, 221, 232, 0.16);
-      overflow: hidden;
-    }
+  .optics-callouts {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    height: min(460px, 60dvh, 42vw);
+    aspect-ratio: 1160 / 500;
+    overflow: visible;
+    z-index: 5;
+    pointer-events: none;
+  }
 
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background-color: var(--emerald);
-    }
+  .optics-hud-top {
+    position: relative;
+    z-index: 6;
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: calc(84px + var(--portal-iy, 0px)) calc(56px + var(--portal-ix, 0px)) 0;
+    pointer-events: none;
+  }
+  .optics-hud-top h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 2.8vw, 2.55rem);
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+    margin-bottom: 8px;
+  }
+  .optics-hud-top p { font-size: 14.5px; color: rgba(242, 239, 233, 0.66); max-width: 42ch; }
+  .optics-hud-top h2, .optics-hud-top p { transition: opacity 360ms var(--ease-mass), transform 360ms var(--ease-mass); }
+  .hud-switching { opacity: 0 !important; transform: translateY(10px) !important; }
 
-    .telemetry-readout {
-      font-size: var(--text-sm);
-      color: var(--titanium);
-      white-space: nowrap;
-    }
+  .optics-readout { text-align: right; font-variant-numeric: tabular-nums; }
+  .optics-readout .metric-kicker { font-size: 12px; color: rgba(242, 239, 233, 0.66); margin-bottom: 4px; }
+  .optics-readout .fstop-big {
+    font-family: var(--font-serif);
+    font-size: clamp(44px, 5.8vh, 62px);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .optics-readout .fstop-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: rgba(242, 239, 233, 0.64);
+    margin-top: 7px;
+  }
 
-    /* Below-the-fold Spec Ledger (seamless continuation after scroll unpins) */
-    .specs-section {
-      position: relative;
-      z-index: 4;
-      background-color: var(--bg-void);
-      border-top: 1px solid var(--border);
-      padding: clamp(64px, 8vw, 100px) clamp(24px, 4.5vw, 56px);
-    }
+  /* SECTION 4: Horizontal-Rule Optical Specification Ledger */
+  .spec-sec { padding: 132px 56px 112px; border-top: 1px solid var(--hairline); }
+  .spec-wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: 72px;
+    align-items: start;
+  }
+  .spec-lead { position: sticky; top: 112px; }
+  .spec-lead h2 { font-family: var(--font-serif); font-size: clamp(2rem, 3.2vw, 2.85rem); font-weight: 400; margin-bottom: 14px; }
+  .spec-lead p { font-size: 14.5px; color: var(--ink-muted); max-width: 30ch; }
+  .spec-table { border-top: 1px solid var(--hairline-strong); }
+  .spec-item {
+    display: grid;
+    grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+    gap: 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--hairline);
+    align-items: baseline;
+  }
+  .spec-item dt { font-size: 13.5px; color: var(--ink-muted); }
+  .spec-item dd { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
 
-    .specs-inner {
-      max-width: 1140px;
-      margin: 0 auto;
-    }
+  footer { border-top: 1px solid var(--hairline); padding: 48px 56px 60px; }
+  .footer-inner { max-width: 1320px; margin: 0 auto; }
+  .footer-wordmark {
+    font-family: var(--font-serif);
+    font-size: clamp(3.6rem, 9.5vw, 7.8rem);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    line-height: 0.96;
+    color: rgba(242, 239, 233, 0.14);
+    font-variant-numeric: lining-nums;
+    margin-bottom: 24px;
+  }
+  .footer-bar { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-muted); }
 
-    .specs-inner h2 {
-      font-size: var(--text-heading);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 32px;
-    }
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity 840ms var(--ease-mass), transform 840ms var(--ease-mass); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
 
-    .spec-rows {
-      border-top: 1px solid var(--border);
-    }
+  @media (max-width: 860px) {
+    .nav-island { top: 14px; width: calc(100% - 28px); justify-content: space-between; gap: 12px; padding: 7px 8px 7px 18px; }
+    .nav-links { display: none; }
+    .hero { min-height: auto; }
+    .hero-media { position: relative; order: 2; height: 280px; margin: 0 16px 24px; border-radius: 22px; }
+    .hero-veil { display: none; }
+    .hero-inner { min-height: auto; padding: 96px 20px 24px; order: 1; gap: 24px; }
+    .hero-model { font-size: 48px; }
+    .hero-product-name { font-size: 25px; margin-top: 8px; }
+    .hero-foot { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .hero-metrics { gap: 22px; flex-wrap: wrap; }
+    .hero-caption { white-space: normal; font-size: 12.5px; }
+    .statement-sec { padding: 84px 20px 72px; }
+    .statement-wrap { grid-template-columns: 1fr; gap: 32px; }
+    .optics-sec { height: 260vh; }
+    .lens-stage { top: 64%; height: auto; width: 88%; }
+    .optics-callouts { display: none; }
+    .optics-hud-top { flex-direction: column; gap: 10px; padding: calc(76px + var(--portal-iy, 0px)) calc(22px + var(--portal-ix, 0px)) 0; }
+    .optics-readout { text-align: left; }
+    .optics-readout .fstop-big { font-size: 38px; }
+    .spec-sec { padding: 84px 20px 72px; }
+    .spec-wrap { grid-template-columns: 1fr; gap: 36px; }
+    .spec-lead { position: static; }
+    .spec-item { grid-template-columns: 1fr; gap: 6px; padding: 16px 0; }
+    footer { padding: 36px 20px 44px; }
+    .footer-bar { flex-direction: column; gap: 8px; }
+  }
 
-    .spec-row {
-      display: grid;
-      grid-template-columns: 1fr 1.8fr 0.7fr;
-      gap: 24px;
-      padding: 22px 0;
-      border-bottom: 1px solid var(--border);
-      align-items: baseline;
-    }
-
-    .spec-title {
-      font-size: var(--text-body);
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .spec-desc {
-      font-size: var(--text-body);
-      color: var(--text-muted);
-    }
-
-    .spec-value {
-      font-size: var(--text-body);
-      font-weight: 600;
-      color: var(--emerald);
-      text-align: right;
-    }
-
-    @media (max-width: 860px) {
-      .stage-copy-layer {
-        margin-top: 0;
-        max-width: 100%;
-      }
-      .progress-track { display: none; }
-      .spec-row { grid-template-columns: 1fr; gap: 6px; }
-      .spec-value { text-align: left; }
-    }
-
-    @media (max-width: 600px) {
-      .header { padding: 16px 20px; }
-      .nav { gap: 16px; }
-      .stage-steps { gap: 14px; }
-      .telemetry-readout { display: none; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
-    }
-  </style>
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .hero-stagger, .mask-line > span { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .hero-media img { transform: none !important; opacity: 1 !important; }
+  }
+</style>
 </head>
 <body>
-  <header class="header" id="siteHeader">
-    <a href="#top" class="brand">AETHER 50</a>
-    <nav aria-label="阶段跳转">
-      <ul class="nav">
-        <li><button type="button" data-jump="0.0">正面凝视</button></li>
-        <li><button type="button" data-jump="0.36">三维侧转</button></li>
-        <li><button type="button" data-jump="0.68">爆炸镜组</button></li>
-        <li><button type="button" data-jump="0.96">光圈合焦</button></li>
-      </ul>
-    </nav>
-  </header>
+  <div class="grain-overlay" aria-hidden="true"></div>
 
-  <main id="top">
-    <section class="scroll-track" id="scrollTrack">
-      <div class="sticky-stage">
-        <canvas id="lensStage"></canvas>
+  <nav class="nav-island" aria-label="主导航">
+    <a class="nav-brand" href="#top">AETHER 50</a>
+    <div class="nav-links">
+      <a href="#optics-note">光学设计</a>
+      <a href="#optics">光路拆解</a>
+      <a href="#specs">光学规格</a>
+    </div>
+    <a class="btn-island" href="#optics">
+      <span>查看光路</span>
+      <span class="btn-orb" aria-hidden="true">↗</span>
+    </a>
+  </nav>
 
-        <div class="stage-copy-layer">
-          <div class="phase-panel" id="phasePanel">
-            <h1 id="stageH1">滑动滚轮，拆开一支中画幅定焦镜头</h1>
-            <p id="stageP">向下滚动鼠标滚轮，近距离观察五级钛金属对焦环旋转、整机三维偏航侧转与九片蓝宝石镜组的轴向拆解。</p>
-            <button type="button" class="cta-primary" id="autoPlayBtn">自动演示完整拆解动画</button>
-          </div>
+  <section class="hero" id="top">
+    <div class="hero-media">
+      <img id="heroImg" src="assets/aether50/hero.jpg" alt="AETHER 50 钛合金中画幅电影定焦镜头" />
+    </div>
+    <div class="hero-veil" aria-hidden="true"></div>
+
+    <div class="hero-inner" id="heroInner">
+      <div class="hero-copy">
+        <h1 class="hero-title">
+          <span class="mask-line"><span class="hero-model">AETHER 50</span></span>
+          <span class="mask-line d2"><span class="hero-product-name">中画幅电影定焦镜头</span></span>
+        </h1>
+        <p class="hero-tagline hero-stagger s2">50 mm f/1.2 五级钛合金镜筒。</p>
+        <p class="hero-sub hero-stagger s3">7 组 9 片复消色差蓝宝石镜组配 11 片圆形光圈，覆盖 44 mm 中画幅像场，适合低照度电影拍摄。</p>
+      </div>
+
+      <div class="hero-foot hero-stagger s4">
+        <div class="hero-metrics">
+          <div class="hero-metric"><span>最大光圈</span><strong>f/1.2</strong></div>
+          <div class="hero-metric"><span>镜片结构</span><strong>7 组 9 片</strong></div>
+          <div class="hero-metric"><span>镜筒材质</span><strong>Ti-6Al-4V</strong></div>
         </div>
+        <div class="hero-caption">44 mm 像场覆盖 · 11 片圆形机械光圈 · PL 卡口</div>
+      </div>
+    </div>
+  </section>
 
-        <div class="stage-horizon">
-          <div class="stage-steps" role="tablist" aria-label="拆解阶段">
-            <button type="button" class="step-btn active" data-jump="0.0">同轴推进</button>
-            <button type="button" class="step-btn" data-jump="0.36">三维旋转</button>
-            <button type="button" class="step-btn" data-jump="0.68">轴向爆炸</button>
-            <button type="button" class="step-btn" data-jump="0.96">光圈合焦</button>
-          </div>
-
-          <div class="progress-track" aria-hidden="true">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-
-          <div class="telemetry-readout" id="telemetryReadout">视角 8° · 缩放 1.00x · f/1.2</div>
+  <section class="statement-sec" id="optics-note">
+    <div class="statement-wrap reveal">
+      <div class="monumental-num">
+        <div class="num-label">全开光圈通光口径</div>
+        <div class="num-row">
+          <span class="big">f/1.2</span>
+          <span class="unit">APO</span>
         </div>
       </div>
-    </section>
+      <div class="statement-essay">
+        <h2>五级钛合金镜筒，<br>对焦行程无呼吸偏移。</h2>
+        <p>采用热膨胀系数极低的钛合金 CNC 切削镜筒与双黄铜螺旋对焦轨，在 -20 °C 到 55 °C 环境下仍能保持 300° 线性手动阻尼与零焦点漂移。</p>
+      </div>
+    </div>
+  </section>
 
-    <section class="specs-section" id="specs">
-      <div class="specs-inner">
-        <h2>全金属机械传动与光学素质</h2>
-        <div class="spec-rows">
-          <div class="spec-row">
-            <div class="spec-title">双非球面萤石与蓝宝石镜组</div>
-            <div class="spec-desc">9 片 7 组对称光学结构，将全开 f/1.2 下的轴向色散与彗差压制在像素级以内。</div>
-            <div class="spec-value">MTF &gt; 0.85</div>
+  <section class="optics-sec" id="optics">
+    <div class="optics-sticky">
+      <div class="optics-portal" id="opticsPortal">
+        <div class="optics-stage">
+          <div class="lens-stage" id="lensStage" aria-label="AETHER 50 镜组轴向爆炸拆解">
+            <img id="imgExploded" src="assets/aether50/exploded.jpg" alt="AETHER 50 光学镜组水平爆炸视图" />
           </div>
-          <div class="spec-row">
-            <div class="spec-title">11 片弧形钛合金光圈叶片</div>
-            <div class="spec-desc">从 f/1.2 到 f/16 全程保持接近正圆的焦外光斑，无洋葱圈蚀刻伪影。</div>
-            <div class="spec-value">f/1.2 – f/16</div>
-          </div>
-          <div class="spec-row">
-            <div class="spec-title">270° 超长行程手动对焦环</div>
-            <div class="spec-desc">精密黄铜螺旋导轨配合航空阻尼脂，手指微调 0.5 毫米即可精准咬合眼部焦点。</div>
-            <div class="spec-value">最近 0.42 m</div>
+
+          <canvas id="rayCanvas"></canvas>
+
+          <svg class="optics-callouts" id="opticsCallouts" viewBox="0 0 1160 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g id="oc1">
+              <circle cx="456" cy="202" r="3.5" fill="#6CC4AE"/>
+              <polyline points="456,202 386,112 272,112" stroke="rgba(108,196,174,0.72)" stroke-width="1.2"/>
+              <text x="260" y="109" text-anchor="end" fill="#F2EFE9" font-size="14" font-weight="600" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">低色散复消色差镜组</text>
+              <text x="260" y="128" text-anchor="end" fill="rgba(242,239,233,0.62)" font-size="12" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">多层防反射镀膜，抑制鬼影与紫边</text>
+            </g>
+            <g id="oc2">
+              <circle cx="595" cy="196" r="3.5" fill="#D4A359"/>
+              <polyline points="595,196 632,112 720,112" stroke="rgba(212,163,89,0.76)" stroke-width="1.2"/>
+              <text x="732" y="109" fill="#F2EFE9" font-size="14" font-weight="600" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">11 片圆形机械光圈</text>
+              <text x="732" y="128" fill="rgba(242,239,233,0.62)" font-size="12" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">无级跟焦齿环，f/1.2 至 f/11 平滑收缩</text>
+            </g>
+            <g id="oc3">
+              <circle cx="745" cy="314" r="3.5" fill="#D4A359"/>
+              <polyline points="745,314 786,386 850,386" stroke="rgba(212,163,89,0.72)" stroke-width="1.2"/>
+              <text x="862" y="383" fill="#F2EFE9" font-size="14" font-weight="600" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">钛合金镜筒与黄铜对焦轨</text>
+              <text x="862" y="402" fill="rgba(242,239,233,0.62)" font-size="12" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">300° 线性行程，后接不锈钢 PL 卡口</text>
+            </g>
+          </svg>
+
+          <div class="optics-hud-top">
+            <div>
+              <h2 id="opticsTitle">九片镜组轴向展开</h2>
+              <p id="opticsDesc">前组遮光罩、9 片复消色差镜组、11 叶光圈与黄铜对焦轨同轴排列。</p>
+            </div>
+            <div class="optics-readout">
+              <div class="metric-kicker">当前光圈与通光孔径</div>
+              <div class="fstop-big" id="fstopBig">f/1.2</div>
+              <div class="fstop-meta" id="fstopMeta">11 片圆形光圈全开 · 像场 44 mm</div>
+            </div>
           </div>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <script>
-    const canvas = document.getElementById("lensStage");
-    const ctx = canvas.getContext("2d");
-    const track = document.getElementById("scrollTrack");
-    const header = document.getElementById("siteHeader");
-    const progressFill = document.getElementById("progressFill");
-    const telemetry = document.getElementById("telemetryReadout");
-    const stageH1 = document.getElementById("stageH1");
-    const stageP = document.getElementById("stageP");
-    const stepBtns = document.querySelectorAll(".step-btn");
+  <section class="spec-sec" id="specs">
+    <div class="spec-wrap reveal">
+      <div class="spec-lead">
+        <h2>光学规格</h2>
+        <p>每支镜头均经过激光干涉仪 MTF 逐片校准并附带单支检测曲线。</p>
+      </div>
+      <dl class="spec-table">
+        <div class="spec-item"><dt>焦距与最大光圈</dt><dd>50 mm · f/1.2 – f/11（T1.3 实测通光量）</dd></div>
+        <div class="spec-item"><dt>光学结构</dt><dd>7 组 9 片（含 2 片双面非球面镜片与 3 片异常低色散玻璃）</dd></div>
+        <div class="spec-item"><dt>像场覆盖</dt><dd>44.0 mm 像圈直径（兼容 VistaVision 与中画幅电影机）</dd></div>
+        <div class="spec-item"><dt>光圈叶片</dt><dd>11 片哑光发黑不锈钢叶片 · 无级 0.8 模数电影齿环</dd></div>
+        <div class="spec-item"><dt>对焦行程</dt><dd>300° 线性机械对焦 · 最近对焦距离 0.45 m</dd></div>
+        <div class="spec-item"><dt>镜筒与卡口</dt><dd>Ti-6Al-4V 五级钛合金镜筒 · 不锈钢 PL 卡口 · 95 mm 前口</dd></div>
+        <div class="spec-item"><dt>尺寸与重量</dt><dd>Ø 95 × 114 mm · 1,180 g</dd></div>
+      </dl>
+    </div>
+  </section>
 
-    let vw = window.innerWidth;
-    let vh = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-wordmark">AETHER 50</div>
+      <div class="footer-bar">
+        <span>AETHER 50 · 中画幅电影定焦镜头</span>
+        <span>50 mm f/1.2 · 7 组 9 片 · 五级钛合金镜筒</span>
+      </div>
+    </div>
+  </footer>
 
-    function resize() {
-      vw = window.innerWidth;
-      vh = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(vw * dpr);
-      canvas.height = Math.round(vh * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+<script>
+(() => {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heroImg = document.getElementById('heroImg');
+  const heroInner = document.getElementById('heroInner');
+  const opticsSec = document.getElementById('optics');
+  const opticsPortal = document.getElementById('opticsPortal');
+  const lensStage = document.getElementById('lensStage');
+  const imgExploded = document.getElementById('imgExploded');
+  const rayCv = document.getElementById('rayCanvas');
+  const rctx = rayCv.getContext('2d');
+  const opticsTitle = document.getElementById('opticsTitle');
+  const opticsDesc = document.getElementById('opticsDesc');
+  const fstopBig = document.getElementById('fstopBig');
+  const fstopMeta = document.getElementById('fstopMeta');
+  const calloutGroups = [1, 2, 3].map((i) => document.getElementById(`oc${i}`));
+  const calloutLines = calloutGroups.map((g) => {
+    const poly = g ? g.querySelector('polyline') : null;
+    if (!poly) return null;
+    const len = poly.getTotalLength();
+    poly.style.strokeDasharray = String(len);
+    poly.style.strokeDashoffset = String(len);
+    return { poly, len };
+  });
+
+  requestAnimationFrame(() => document.body.classList.add('loaded'));
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.14 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  let W = 1000, H = 680, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = rayCv.getBoundingClientRect();
+    W = Math.max(10, r.width);
+    H = Math.max(10, r.height);
+    rayCv.width = Math.round(W * dpr);
+    rayCv.height = Math.round(H * dpr);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const smoothstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+
+  function updatePortal() {
+    const sy = window.scrollY, vw = window.innerWidth, vh = Math.max(1, window.innerHeight);
+    const oRect = opticsSec.getBoundingClientRect();
+    const enterT = smoothstep(0, 1, 1 - Math.max(0, oRect.top) / (vh * 0.56));
+    const exitT = smoothstep(0, 1, Math.max(0, vh - oRect.bottom) / (vh * 0.56));
+    const openT = reduced ? 1 : enterT * (1 - exitT);
+
+    const maxIx = vw > 860 ? Math.min(86, vw * 0.068) : 16;
+    const maxIy = vw > 860 ? 34 : 20;
+    const maxRad = vw > 860 ? 36 : 26;
+    const ix = (1 - openT) * maxIx, iy = (1 - openT) * maxIy, rad = (1 - openT) * maxRad;
+    opticsPortal.style.setProperty('--portal-ix', `${ix.toFixed(1)}px`);
+    opticsPortal.style.setProperty('--portal-iy', `${iy.toFixed(1)}px`);
+    opticsPortal.style.clipPath = `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px ${iy.toFixed(1)}px ${ix.toFixed(1)}px round ${rad.toFixed(1)}px)`;
+
+    if (!reduced && vw > 860) {
+      const hRatio = clamp(sy / vh, 0, 1);
+      heroImg.style.transform = `scale(${(1.01 + hRatio * 0.08).toFixed(4)}) translateY(${(hRatio * 24).toFixed(1)}px)`;
+      heroInner.style.transform = `translateY(${(-hRatio * 28).toFixed(1)}px)`;
+      heroInner.style.opacity = String(Math.max(0, 1 - hRatio * 1.15).toFixed(3));
     }
-    window.addEventListener("resize", resize);
-    resize();
+  }
 
-    // Clamp & smooth step helpers
-    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    const smoothstep = (a, b, x) => {
-      const t = clamp((x - a) / (b - a), 0, 1);
-      return t * t * (3 - 2 * t);
-    };
-    const lerp = (a, b, t) => a + (b - a) * t;
+  let targetP = 0, currentP = 0, manualLock = false;
+  function computeP() {
+    const r = opticsSec.getBoundingClientRect();
+    return clamp(-r.top / Math.max(1, r.height - window.innerHeight), 0, 1);
+  }
+  window.addEventListener('scroll', () => {
+    manualLock = false;
+    targetP = computeP();
+    requestAnimationFrame(updatePortal);
+  }, { passive: true });
 
-    let targetProgress = 0;
-    let curProgress = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    let activePhaseIdx = -1;
+  window.setOpticsProgress = (p) => { manualLock = true; targetP = clamp(p, 0, 1); currentP = targetP; };
 
-    const phaseTexts = [
-      {
-        title: "滑动滚轮，拆开一支中画幅定焦镜头",
-        body: "向下滚动鼠标滚轮，近距离观察五级钛金属对焦环旋转、整机三维偏航侧转与九片蓝宝石镜组的轴向拆解。"
-      },
-      {
-        title: "五级钛金属镜筒与 270° 阻尼对焦环",
-        body: "整块钛合金车削外壳，120 齿精密钻石滚花纹理，转动时每一格距离刻度都具备均匀丝滑的机械回馈。"
-      },
-      {
-        title: "九片七组光学结构轴向拆解",
-        body: "前组大口径双非球面镜片、11 片光圈总成、消色差胶合组与全画幅传感器沿光轴独立悬浮展开。"
-      },
-      {
-        title: "11 片弧形叶片收拢与边缘合焦",
-        body: "从 f/1.2 收至 f/8.0，入射光束经多层翠青镀膜折射后精准收束于全画幅 CMOS 传感器焦平面。"
-      }
-    ];
+  let lastCh = -1, hudTimer = null;
+  const chapters = [
+    { title: '九片镜组轴向展开', desc: '前组遮光罩、9 片复消色差镜组、11 叶光圈与黄铜对焦轨同轴排列。' },
+    { title: '光圈收缩与光路合焦', desc: '光圈从 f/1.2 收缩至 f/11，多束光线经蓝宝石镜组收束合焦。' },
+  ];
 
-    function updateScrollTarget() {
-      const rect = track.getBoundingClientRect();
-      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-      targetProgress = clamp(-rect.top / scrollable, 0, 1);
-      header.classList.toggle("is-scrolled", window.scrollY > 24);
-    }
-    window.addEventListener("scroll", updateScrollTarget, { passive: true });
-    updateScrollTarget();
+  targetP = computeP();
+  currentP = targetP;
+  updatePortal();
 
-    // Expose deterministic setter for frame-accurate testing & GIF capture
-    window.setScrollProgress = function (p) {
-      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-      window.scrollTo({ top: p * scrollable, behavior: "instant" });
-      targetProgress = clamp(p, 0, 1);
-      curProgress = targetProgress;
-    };
+  const stops = [1.2, 1.4, 2.0, 2.8, 4.0, 5.6, 8.0, 11];
+  let time = 0;
+  function render() {
+    time += 0.014;
+    if (!manualLock) currentP = reduced ? targetP : currentP + (targetP - currentP) * 0.11;
 
-    window.addEventListener("pointermove", (e) => {
-      pointerX = (e.clientX / vw - 0.5) * 2;
-      pointerY = (e.clientY / vh - 0.5) * 2;
-    });
-
-    document.querySelectorAll("[data-jump]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const p = Number(btn.dataset.jump);
-        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-        window.scrollTo({ top: p * scrollable, behavior: "smooth" });
-      });
-    });
-
-    // Smooth auto-tour when user clicks the button without scrolling
-    let autoTour = false;
-    document.getElementById("autoPlayBtn").addEventListener("click", () => {
-      autoTour = true;
-      const start = performance.now();
-      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-      function stepTour(now) {
-        if (!autoTour) return;
-        const t = clamp((now - start) / 5200, 0, 1);
-        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        window.scrollTo({ top: eased * scrollable, behavior: "instant" });
-        updateScrollTarget();
-        if (t < 1) requestAnimationFrame(stepTour);
-        else autoTour = false;
-      }
-      requestAnimationFrame(stepTour);
-    });
-    window.addEventListener("wheel", () => { autoTour = false; }, { passive: true });
-
-    /* =====================================================================
-       PHOTOREALISTIC 3D CAMERA BODY + MULTI-GROUP TITANIUM LENS RENDERER
-       ===================================================================== */
-    function drawCylinderBand(cx, cy, zStart, zEnd, radiusFront, radiusBack, yaw, pitch, opts = {}) {
-      const sinY = Math.sin(yaw);
-      const cosY = Math.cos(yaw);
-      const sinP = Math.sin(pitch);
-
-      // Project axial Z onto screen X/Y
-      const p1x = cx + zStart * sinY;
-      const p1y = cy - zStart * sinP * 0.35;
-      const p2x = cx + zEnd * sinY;
-      const p2y = cy - zEnd * sinP * 0.35;
-
-      const rx1 = Math.max(2, radiusFront * Math.abs(cosY));
-      const ry1 = radiusFront;
-      const rx2 = Math.max(2, radiusBack * Math.abs(cosY));
-      const ry2 = radiusBack;
-
-      // Barrel silhouette side wall
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(p2x, p2y, rx2, ry2, 0, Math.PI * 0.5, Math.PI * 1.5, false);
-      ctx.lineTo(p1x, p1y - ry1);
-      ctx.ellipse(p1x, p1y, rx1, ry1, 0, Math.PI * 1.5, Math.PI * 0.5, false);
-      ctx.closePath();
-
-      // Anisotropic machined titanium vertical gradient
-      const grad = ctx.createLinearGradient(p1x, cy - Math.max(ry1, ry2), p1x, cy + Math.max(ry1, ry2));
-      if (opts.darkBody) {
-        grad.addColorStop(0.0, "#1d222b");
-        grad.addColorStop(0.18, "#353d4b");
-        grad.addColorStop(0.45, "#12161d");
-        grad.addColorStop(0.82, "#090b0f");
-        grad.addColorStop(1.0, "#1c222c");
+    const ch = currentP < 0.52 ? 0 : 1;
+    if (ch !== lastCh) {
+      const next = chapters[ch];
+      clearTimeout(hudTimer);
+      if (lastCh === -1 || reduced || manualLock) {
+        opticsTitle.classList.remove('hud-switching');
+        opticsDesc.classList.remove('hud-switching');
+        opticsTitle.textContent = next.title;
+        opticsDesc.textContent = next.desc;
       } else {
-        grad.addColorStop(0.0, "#242b35");
-        grad.addColorStop(0.14, "#6f7c8e");
-        grad.addColorStop(0.26, "#d7e0ec"); // crisp top-left studio rim light!
-        grad.addColorStop(0.42, "#465060");
-        grad.addColorStop(0.72, "#141820");
-        grad.addColorStop(0.90, "#2b3542");
-        grad.addColorStop(1.0, "#101319");
+        opticsTitle.classList.add('hud-switching');
+        opticsDesc.classList.add('hud-switching');
+        hudTimer = setTimeout(() => {
+          opticsTitle.textContent = next.title;
+          opticsDesc.textContent = next.desc;
+          opticsTitle.classList.remove('hud-switching');
+          opticsDesc.classList.remove('hud-switching');
+        }, 150);
       }
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // Machined diamond knurling ridges rotating with focus/aperture ring!
-      if (opts.knurled && Math.abs(sinY) > 0.04) {
-        ctx.clip();
-        const teeth = opts.teeth || 72;
-        const rot = opts.ringSpin || 0;
-        for (let i = 0; i < teeth; i++) {
-          const ang = (i / teeth) * Math.PI * 2 + rot;
-          // Only draw front-facing hemisphere ridges
-          if (Math.cos(ang) > -0.15) {
-            const ny = Math.sin(ang);
-            const yPos = cy + ny * ry1 * 0.98;
-            const spec = Math.pow(Math.max(0, Math.sin(ang + 0.9)), 4);
-            ctx.strokeStyle = `rgba(235, 243, 255, ${(0.06 + spec * 0.34).toFixed(3)})`;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(p2x + Math.cos(ang) * rx2 * 0.25, yPos);
-            ctx.lineTo(p1x + Math.cos(ang) * rx1 * 0.25, yPos);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Engraved focal/aperture scale markings rotating around barrel
-      if (opts.scaleMarks && Math.abs(sinY) > 0.12) {
-        const marks = ["1.2", "1.4", "2", "2.8", "4", "5.6", "8", "16"];
-        const rot = opts.ringSpin || 0;
-        ctx.font = "600 10px Inter, sans-serif";
-        ctx.textAlign = "center";
-        marks.forEach((m, idx) => {
-          const ang = -0.9 + idx * 0.28 + rot * 0.45;
-          if (ang > -1.25 && ang < 1.25) {
-            const ny = Math.sin(ang);
-            const mx = lerp(p2x, p1x, 0.52);
-            const my = cy + ny * ry1 * 0.88;
-            ctx.fillStyle = idx === 0 ? "#3be8b0" : "rgba(243, 246, 250, 0.78)";
-            ctx.fillText(m, mx, my);
-          }
-        });
-      }
-      ctx.restore();
-
-      // Chamfered front rim highlight
-      ctx.beginPath();
-      ctx.ellipse(p1x, p1y, rx1, ry1, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = opts.emeraldRim ? "rgba(59, 232, 176, 0.65)" : "rgba(225, 234, 246, 0.42)";
-      ctx.lineWidth = opts.rimWidth || 1.4;
-      ctx.stroke();
-
-      return { p1x, p1y, rx1, ry1, p2x, p2y, rx2, ry2 };
+      lastCh = ch;
     }
 
-    function drawGlassElement(cx, cy, zPos, radius, yaw, pitch, coatHue, spin, label, explodeAmt) {
-      const sinY = Math.sin(yaw);
-      const cosY = Math.cos(yaw);
-      const sinP = Math.sin(pitch);
+    const irisT = smoothstep(0.45, 0.95, currentP);
+    const stopIdx = Math.min(stops.length - 1, Math.round(irisT * (stops.length - 1)));
+    const fVal = stops[stopIdx];
+    fstopBig.textContent = `f/${fVal}`;
+    fstopBig.style.color = irisT > 0.55 ? '#D4A359' : '#6CC4AE';
+    fstopMeta.textContent = irisT < 0.15 ? '11 片圆形光圈全开 · 像场 44 mm' : `光圈叶片收束 ${Math.round(irisT * 100)}% · 像场 44 mm`;
 
-      const gx = cx + zPos * sinY;
-      const gy = cy - zPos * sinP * 0.35;
-      const rx = Math.max(6, radius * Math.abs(cosY));
-      const ry = radius;
+    const zoom = 0.94 + smoothstep(0, 0.45, currentP) * 0.08;
+    imgExploded.style.transform = `scale(${zoom.toFixed(4)})`;
 
-      ctx.save();
-      // Outer ground-glass titanium carrier ring when exploded
-      if (explodeAmt > 0.05) {
-        ctx.beginPath();
-        ctx.ellipse(gx, gy, rx + 4, ry + 4, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(213, 221, 232, ${(0.25 + explodeAmt * 0.45).toFixed(2)})`;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-      }
+    calloutGroups.forEach((g, idx) => {
+      if (!g) return;
+      const start = 0.12 + idx * 0.08;
+      const tDraw = smoothstep(start, start + 0.18, currentP);
+      g.style.opacity = String(tDraw.toFixed(3));
+      const line = calloutLines[idx];
+      if (line) line.poly.style.strokeDashoffset = String((line.len * (1 - tDraw)).toFixed(1));
+    });
 
-      // Deep optical glass substrate
-      ctx.beginPath();
-      ctx.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
-      const gGrad = ctx.createRadialGradient(
-        gx - rx * 0.28,
-        gy - ry * 0.3,
-        ry * 0.05,
-        gx,
-        gy,
-        ry
-      );
-      if (coatHue === "emerald") {
-        gGrad.addColorStop(0.0, "rgba(88, 255, 204, 0.42)");
-        gGrad.addColorStop(0.38, "rgba(22, 118, 98, 0.30)");
-        gGrad.addColorStop(0.75, "rgba(12, 26, 38, 0.62)");
-        gGrad.addColorStop(1.0, "rgba(190, 235, 255, 0.36)");
-      } else {
-        gGrad.addColorStop(0.0, "rgba(125, 190, 255, 0.40)");
-        gGrad.addColorStop(0.42, "rgba(42, 76, 150, 0.28)");
-        gGrad.addColorStop(0.78, "rgba(12, 18, 32, 0.60)");
-        gGrad.addColorStop(1.0, "rgba(59, 232, 176, 0.34)");
-      }
-      ctx.fillStyle = gGrad;
-      ctx.fill();
+    // Live Optical Ray Convergence Path anchored to lensStage
+    const lr = lensStage.getBoundingClientRect();
+    const cr = rayCv.getBoundingClientRect();
+    const cx = lr.width > 10 ? (lr.left - cr.left + lr.width * 0.5) : W * 0.5;
+    const cy = lr.height > 10 ? (lr.top - cr.top + lr.height * 0.5) : H * 0.58;
+    const lw = lr.width > 10 ? lr.width : 600;
+    const lh = lr.height > 10 ? lr.height : 450;
 
-      // Sweeping curved specular reflection arc across convex lens surface
-      ctx.clip();
-      const sweepOffset = Math.sin(spin * 0.9) * ry * 0.22;
-      ctx.beginPath();
-      ctx.ellipse(gx - rx * 0.22, gy - ry * 0.26 + sweepOffset, rx * 0.72, ry * 0.34, -0.35, 0, Math.PI * 2);
-      const specGrad = ctx.createLinearGradient(gx, gy - ry, gx, gy);
-      specGrad.addColorStop(0, "rgba(255, 255, 255, 0.46)");
-      specGrad.addColorStop(1, "rgba(255, 255, 255, 0.0)");
-      ctx.fillStyle = specGrad;
-      ctx.fill();
-      ctx.restore();
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rctx.clearRect(0, 0, W, H);
 
-      // Rim edge
-      ctx.beginPath();
-      ctx.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = coatHue === "emerald" ? "rgba(59, 232, 176, 0.72)" : "rgba(120, 188, 255, 0.68)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+    const rayAlpha = 0.20 + irisT * 0.45;
+    const apertureHalf = lh * (0.16 - irisT * 0.115);
+    const leftX = cx - lw * 0.52;
+    const irisX = cx + lw * 0.02;
+    const focusX = cx + lw * 0.54;
 
-      // Engineering callout line during exploded phase
-      if (label && explodeAmt > 0.28) {
-        const alpha = smoothstep(0.28, 0.58, explodeAmt);
-        const dir = label.top ? -1 : 1;
-        const startY = gy + dir * (ry + 6);
-        const endY = gy + dir * (ry + 38);
-        ctx.strokeStyle = `rgba(213, 221, 232, ${(alpha * 0.55).toFixed(2)})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(gx, startY);
-        ctx.lineTo(gx, endY);
-        ctx.stroke();
-
-        ctx.fillStyle = `rgba(243, 246, 250, ${(alpha * 0.92).toFixed(2)})`;
-        ctx.font = "500 12px 'Inter', 'Noto Sans SC', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(label.text, gx, endY + (label.top ? -8 : 16));
-      }
+    for (let i = -3; i <= 3; i++) {
+      const k = i / 3;
+      const yIn = cy + k * (lh * 0.19);
+      const yIris = cy + k * apertureHalf;
+      const grad = rctx.createLinearGradient(leftX, cy, focusX, cy);
+      grad.addColorStop(0, `rgba(108, 196, 174, 0)`);
+      grad.addColorStop(0.35, `rgba(108, 196, 174, ${rayAlpha.toFixed(3)})`);
+      grad.addColorStop(0.65, `rgba(212, 163, 89, ${(rayAlpha * 1.1).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(212, 163, 89, 0)`);
+      rctx.strokeStyle = grad;
+      rctx.lineWidth = i === 0 ? 1.4 : 1.0;
+      rctx.beginPath();
+      rctx.moveTo(leftX, yIn);
+      rctx.lineTo(irisX, yIris);
+      rctx.lineTo(focusX, cy);
+      rctx.stroke();
     }
 
-    function drawApertureIris(cx, cy, zPos, outerR, openRatio, yaw, pitch, explodeAmt) {
-      const sinY = Math.sin(yaw);
-      const cosY = Math.cos(yaw);
-      const sinP = Math.sin(pitch);
-
-      const ix = cx + zPos * sinY;
-      const iy = cy - zPos * sinP * 0.35;
-      const rx = Math.max(5, outerR * Math.abs(cosY));
-      const ry = outerR;
-
-      // Outer titanium housing ring
-      ctx.beginPath();
-      ctx.ellipse(ix, iy, rx + 5, ry + 5, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "#12161f";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(213, 221, 232, 0.6)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // 11 physical overlapping titanium iris blades rotating inward!
-      const blades = 11;
-      const innerR = outerR * clamp(openRatio, 0.2, 0.84);
-      const bladeRot = (1 - openRatio) * 1.15;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(ix, iy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.clip();
-
-      // Dark blade ring fill
-      ctx.fillStyle = "#191f2a";
-      ctx.fillRect(ix - rx - 4, iy - ry - 4, (rx + 4) * 2, (ry + 4) * 2);
-
-      // Clear central polygonal/circular iris opening
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      for (let i = 0; i < blades; i++) {
-        const a = (i / blades) * Math.PI * 2 + bladeRot;
-        const px = ix + Math.cos(a) * (innerR * Math.abs(cosY));
-        const py = iy + Math.sin(a) * innerR;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // Draw crisp metallic blade edges
-      for (let i = 0; i < blades; i++) {
-        const a1 = (i / blades) * Math.PI * 2 + bladeRot;
-        const a2 = ((i + 2.4) / blades) * Math.PI * 2 + bladeRot * 0.4;
-        const x1 = ix + Math.cos(a1) * (innerR * Math.abs(cosY));
-        const y1 = iy + Math.sin(a1) * innerR;
-        const x2 = ix + Math.cos(a2) * rx;
-        const y2 = iy + Math.sin(a2) * ry;
-
-        ctx.strokeStyle = "rgba(225, 234, 246, 0.42)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-      }
-
-      if (explodeAmt > 0.28) {
-        const alpha = smoothstep(0.28, 0.58, explodeAmt);
-        ctx.strokeStyle = `rgba(59, 232, 176, ${(alpha * 0.7).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.moveTo(ix, iy - ry - 8);
-        ctx.lineTo(ix, iy - ry - 42);
-        ctx.stroke();
-        ctx.fillStyle = `rgba(59, 232, 176, ${(alpha * 0.95).toFixed(2)})`;
-        ctx.font = "600 12px 'Inter', 'Noto Sans SC', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("11 片钛合金光圈总成", ix, iy - ry - 50);
-      }
+    // Subtle focal plane spot
+    if (irisT > 0.1) {
+      const sp = rctx.createRadialGradient(focusX, cy, 1, focusX, cy, 22);
+      sp.addColorStop(0, `rgba(212, 163, 89, ${(0.55 * irisT).toFixed(3)})`);
+      sp.addColorStop(1, 'rgba(212, 163, 89, 0)');
+      rctx.fillStyle = sp;
+      rctx.beginPath();
+      rctx.arc(focusX, cy, 22, 0, Math.PI * 2);
+      rctx.fill();
     }
 
-    function drawCameraBodyAndSensor(cx, cy, zMount, yaw, pitch, scale, rayIntensity) {
-      const sinY = Math.sin(yaw);
-      const cosY = Math.cos(yaw);
-      const sinP = Math.sin(pitch);
-
-      const bx = cx + zMount * sinY;
-      const by = cy - zMount * sinP * 0.35;
-      const depthShift = Math.sin(-yaw) * 26 * scale;
-
-      // 3D Extruded Mirrorless Camera Chassis (rear slab + front slab + brushed titanium top plate)
-      const bodyW = 264 * scale;
-      const bodyH = 182 * scale;
-      const skewY = -sinP * 0.15;
-
-      ctx.save();
-      ctx.translate(bx, by);
-      ctx.transform(Math.max(0.32, Math.abs(cosY)), skewY * 0.3, 0, 1, 0, 0);
-
-      const r = 14 * scale;
-      // Rear extruded thickness block for real 3D mass
-      ctx.beginPath();
-      ctx.roundRect(-bodyW / 2 + depthShift, -bodyH / 2 + 4 * scale, bodyW, bodyH, r);
-      ctx.fillStyle = "#090b10";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(213, 221, 232, 0.22)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Main front magnesium body with leatherette texture & titanium top deck
-      ctx.beginPath();
-      ctx.roundRect(-bodyW / 2, -bodyH / 2, bodyW, bodyH, r);
-      const bodyGrad = ctx.createLinearGradient(-bodyW / 2, -bodyH / 2, bodyW / 2, bodyH / 2);
-      bodyGrad.addColorStop(0, "#2c3340");
-      bodyGrad.addColorStop(0.22, "#171c25");
-      bodyGrad.addColorStop(0.75, "#0d1016");
-      bodyGrad.addColorStop(1, "#191f2a");
-      ctx.fillStyle = bodyGrad;
-      ctx.fill();
-      ctx.strokeStyle = "rgba(213, 221, 232, 0.44)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Brushed titanium top plate strip
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(-bodyW / 2, -bodyH / 2, bodyW, 34 * scale, [r, r, 0, 0]);
-      const topDeck = ctx.createLinearGradient(-bodyW / 2, 0, bodyW / 2, 0);
-      topDeck.addColorStop(0, "#394252");
-      topDeck.addColorStop(0.35, "#8c99ad");
-      topDeck.addColorStop(0.68, "#2c3442");
-      topDeck.addColorStop(1, "#1c212b");
-      ctx.fillStyle = topDeck;
-      ctx.fill();
-      ctx.restore();
-
-      // Ergonomic right-hand grip bolster (left side of viewer)
-      ctx.beginPath();
-      ctx.roundRect(-bodyW / 2 + 8 * scale, -bodyH / 2 + 18 * scale, 42 * scale, bodyH - 28 * scale, 10 * scale);
-      ctx.fillStyle = "rgba(10, 12, 17, 0.68)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(213, 221, 232, 0.18)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Top EVF prism housing + knurled ISO/shutter dial + red anodized shutter button
-      ctx.beginPath();
-      ctx.roundRect(-56 * scale, -bodyH / 2 - 24 * scale, 112 * scale, 25 * scale, [8 * scale, 8 * scale, 0, 0]);
-      const evfGrad = ctx.createLinearGradient(-56 * scale, 0, 56 * scale, 0);
-      evfGrad.addColorStop(0, "#242b37");
-      evfGrad.addColorStop(0.5, "#596578");
-      evfGrad.addColorStop(1, "#1b2029");
-      ctx.fillStyle = evfGrad;
-      ctx.fill();
-      ctx.strokeStyle = "rgba(213, 221, 232, 0.42)";
-      ctx.stroke();
-
-      // Knurled top mode dial
-      ctx.beginPath();
-      ctx.rect(bodyW / 2 - 58 * scale, -bodyH / 2 - 12 * scale, 36 * scale, 12 * scale);
-      ctx.fillStyle = "#6e7b8f";
-      ctx.fill();
-
-      // Red anodized shutter release
-      ctx.beginPath();
-      ctx.roundRect(-bodyW / 2 + 20 * scale, -bodyH / 2 - 9 * scale, 26 * scale, 9 * scale, 2 * scale);
-      ctx.fillStyle = "#e54839";
-      ctx.fill();
-
-      // Machined stainless bayonet mount ring
-      ctx.beginPath();
-      ctx.arc(0, 0, 74 * scale, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(215, 224, 236, 0.62)";
-      ctx.lineWidth = 5 * scale;
-      ctx.stroke();
-
-      // Glowing Full-Frame 44x33mm Medium-Format CMOS Image Sensor!
-      const sw = 82 * scale;
-      const sh = 62 * scale;
-      const sGrad = ctx.createLinearGradient(-sw / 2, -sh / 2, sw / 2, sh / 2);
-      sGrad.addColorStop(0, "#143832");
-      sGrad.addColorStop(0.45, "#2de0a8");
-      sGrad.addColorStop(0.75, "#3b82f6");
-      sGrad.addColorStop(1, "#1e293b");
-      ctx.fillStyle = sGrad;
-      ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
-
-      if (rayIntensity > 0.05) {
-        ctx.shadowColor = "#3be8b0";
-        ctx.shadowBlur = 24 * rayIntensity;
-      }
-      ctx.strokeStyle = "#8ef7d4";
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(-sw / 2, -sh / 2, sw, sh);
-      ctx.shadowBlur = 0;
-
-      ctx.restore();
-    }
-
-    function renderFrame() {
-      // Smooth spring-like wheel damping
-      curProgress += (targetProgress - curProgress) * 0.12;
-      const p = curProgress;
-
-      ctx.clearRect(0, 0, vw, vh);
-
-      // Determine active narrative phase (0..3)
-      const phaseIdx = p < 0.24 ? 0 : p < 0.52 ? 1 : p < 0.80 ? 2 : 3;
-      if (phaseIdx !== activePhaseIdx) {
-        activePhaseIdx = phaseIdx;
-        stageH1.textContent = phaseTexts[phaseIdx].title;
-        stageP.textContent = phaseTexts[phaseIdx].body;
-        stepBtns.forEach((b, i) => b.classList.toggle("active", i === phaseIdx));
-      }
-      progressFill.style.width = (p * 100).toFixed(1) + "%";
-
-      /* -------------------------------------------------------------------
-         4-STAGE SCROLL KINEMATICS
-         p in [0.00, 0.26]: Zoom in (0.94 -> 1.24), slight yaw (10° -> 22°), focus ring spin
-         p in [0.26, 0.54]: 3D Orbit rotation (22° -> 66° side profile), zoom settles (1.24 -> 1.02)
-         p in [0.54, 0.82]: Axial explosion of 5 optical groups + camera body
-         p in [0.82, 1.00]: Iris closes (f/1.2 -> f/8.0) + refracted emerald laser rays focus on CMOS
-         ------------------------------------------------------------------- */
-      const tZoom = smoothstep(0.0, 0.26, p);
-      const tOrbit = smoothstep(0.24, 0.56, p);
-      const tExplode = smoothstep(0.52, 0.82, p);
-      const tFocus = smoothstep(0.78, 0.98, p);
-
-      const scaleBase = Math.min(vw / 1180, vh / 740);
-      const zoom = lerp(0.96, 1.26, tZoom) * lerp(1.0, 0.82, tOrbit) * lerp(1.0, 0.94, tExplode);
-      const S = Math.max(0.46, scaleBase * zoom);
-
-      // Yaw angle in radians: negative sinY places camera mount on right and lens front facing left-viewer
-      const yawDeg = lerp(12, 24, tZoom) + lerp(0, 44, tOrbit) + pointerX * 4;
-      const yaw = (-yawDeg * Math.PI) / 180;
-      const pitch = ((lerp(4, 9, tOrbit) - pointerY * 4) * Math.PI) / 180;
-
-      const ringSpin = p * Math.PI * 3.4;
-      const openRatio = lerp(0.82, 0.26, tFocus);
-      const fNumber = lerp(1.2, 8.0, tFocus);
-
-      telemetry.textContent = `视角 ${Math.round(yawDeg)}° · 缩放 ${zoom.toFixed(2)}x · f/${fNumber.toFixed(1)}`;
-
-      // Center stage shifted right on desktop so copy on left never collides with hardware
-      const stageCx = vw > 860 ? vw * lerp(0.66, 0.69, tExplode) : vw * 0.52;
-      const stageCy = vw > 860 ? vh * 0.50 : vh * 0.58;
-
-      const exp = tExplode * 124 * S;
-
-      // Axial Z coordinates (z < 0 = toward camera body/sensor on right; z > 0 = toward front element on left)
-      const zBody = -135 * S - exp * 1.45;
-      const zRearGroup = -82 * S - exp * 0.85;
-      const zDoublet = -32 * S - exp * 0.35;
-      const zIris = 16 * S + exp * 0.15;
-      const zAsph = 68 * S + exp * 0.78;
-      const zHood = 116 * S + exp * 1.38;
-
-      // 1. Back-most layer: Mirrorless Camera Body & Glowing Medium-Format CMOS Sensor
-      drawCameraBodyAndSensor(stageCx, stageCy, zBody, yaw, pitch, S, tExplode * 0.5 + tFocus * 0.5);
-
-      // Helper to draw outer barrel shell (fades smoothly during explosion to reveal glass internals!)
-      const shellAlpha = 1 - smoothstep(0.50, 0.68, p) * 0.86;
-
-      // 2. Rear mount barrel + Rear Floating Glass Group
-      if (shellAlpha > 0.15) {
-        ctx.save();
-        ctx.globalAlpha = shellAlpha;
-        drawCylinderBand(stageCx, stageCy, zDoublet, zBody + 14 * S, 82 * S, 76 * S, yaw, pitch, { darkBody: true });
-        ctx.restore();
-      }
-      drawGlassElement(stageCx, stageCy, zRearGroup, 66 * S, yaw, pitch, "cyan", ringSpin, {
-        text: "浮动后组对焦镜片",
-        top: false
-      }, tExplode);
-
-      // 3. Aperture Ring Barrel + Achromatic Doublet
-      if (shellAlpha > 0.15) {
-        ctx.save();
-        ctx.globalAlpha = shellAlpha;
-        drawCylinderBand(stageCx, stageCy, zIris, zDoublet, 92 * S, 84 * S, yaw, pitch, {
-          knurled: true,
-          teeth: 60,
-          ringSpin: -ringSpin * 0.6,
-          scaleMarks: true
-        });
-        ctx.restore();
-      }
-      drawGlassElement(stageCx, stageCy, zDoublet, 74 * S, yaw, pitch, "emerald", -ringSpin, {
-        text: "低色散萤石胶合组",
-        top: true
-      }, tExplode);
-
-      // 4. 11-Blade Titanium Mechanical Aperture Iris
-      drawApertureIris(stageCx, stageCy, zIris, 78 * S, openRatio, yaw, pitch, tExplode);
-
-      // 5. Main 270° Knurled Titanium Focus Barrel + Dual Aspherical Element
-      if (shellAlpha > 0.15) {
-        ctx.save();
-        ctx.globalAlpha = shellAlpha;
-        drawCylinderBand(stageCx, stageCy, zHood - 12 * S, zIris, 102 * S, 94 * S, yaw, pitch, {
-          knurled: true,
-          teeth: 96,
-          ringSpin: ringSpin
-        });
-        ctx.restore();
-      }
-      drawGlassElement(stageCx, stageCy, zAsph, 88 * S, yaw, pitch, "emerald", ringSpin * 1.2, {
-        text: "双面非球面蓝宝石前组",
-        top: false
-      }, tExplode);
-
-      // 6. Front Hollow Anodized Filter Ring, Baffle Threads & Engraved Lens Bezel (never blocks front glass!)
-      {
-        const sinY = Math.sin(yaw);
-        const cosY = Math.cos(yaw);
-        const sinP = Math.sin(pitch);
-        const fx = stageCx + (zHood + 8 * S) * sinY;
-        const fy = stageCy - (zHood + 8 * S) * sinP * 0.35;
-        const outerRx = Math.max(8, 108 * S * Math.abs(cosY));
-        const outerRy = 108 * S;
-        const innerRx = Math.max(6, 88 * S * Math.abs(cosY));
-        const innerRy = 88 * S;
-
-        ctx.save();
-        ctx.globalAlpha = Math.max(0.45, shellAlpha);
-
-        // Hollow metallic filter bezel ring (even-odd fill rule leaves center 100% transparent!)
-        ctx.beginPath();
-        ctx.ellipse(fx, fy, outerRx, outerRy, 0, 0, Math.PI * 2);
-        ctx.ellipse(fx, fy, innerRx, innerRy, 0, 0, Math.PI * 2, true);
-        const bezelGrad = ctx.createLinearGradient(fx - outerRx, fy - outerRy, fx + outerRx, fy + outerRy);
-        bezelGrad.addColorStop(0, "#384152");
-        bezelGrad.addColorStop(0.3, "#141821");
-        bezelGrad.addColorStop(0.7, "#0b0d13");
-        bezelGrad.addColorStop(1, "#2a3240");
-        ctx.fillStyle = bezelGrad;
-        ctx.fill("evenodd");
-
-        // Concentric anti-reflective micro-baffle threads
-        [0.95, 0.90, 0.85].forEach((ratio, idx) => {
-          ctx.beginPath();
-          ctx.ellipse(fx, fy, outerRx * ratio, outerRy * ratio, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = idx === 0 ? "rgba(59, 232, 176, 0.65)" : "rgba(213, 221, 232, 0.22)";
-          ctx.lineWidth = idx === 0 ? 1.8 : 1;
-          ctx.stroke();
-        });
-
-        // Rotating engraved bezel lettering when viewing front/oblique
-        if (Math.abs(cosY) > 0.55) {
-          ctx.save();
-          ctx.translate(fx, fy);
-          ctx.scale(Math.abs(cosY), 1);
-          ctx.rotate(ringSpin * 0.25);
-          const ringText = "AETHER OPTICS  ·  APO-PLANAR 50mm 1:1.2  ·  Ø77mm  ·  ";
-          ctx.font = `600 ${Math.max(8, Math.round(9.5 * S))}px Inter, sans-serif`;
-          ctx.fillStyle = "rgba(226, 234, 245, 0.72)";
-          const rText = 97 * S;
-          for (let k = 0; k < ringText.length; k++) {
-            const a = (k / ringText.length) * Math.PI * 2 - Math.PI * 0.5;
-            ctx.save();
-            ctx.rotate(a);
-            ctx.fillText(ringText[k], 0, -rText);
-            ctx.restore();
-          }
-          ctx.restore();
-        }
-        ctx.restore();
-      }
-
-      // 7. Refracted Optical Laser Rays piercing through exploded elements onto the CMOS sensor!
-      if (tExplode > 0.18) {
-        const rayAlpha = smoothstep(0.18, 0.55, tExplode);
-        const sinY = Math.sin(yaw);
-        const sinP = Math.sin(pitch);
-        const rayCount = 7;
-        const spread = 72 * S * openRatio;
-
-        for (let i = 0; i < rayCount; i++) {
-          const norm = (i / (rayCount - 1)) * 2 - 1;
-          const zIn = zHood + 62 * S;
-          const pts = [
-            [zIn, norm * spread * 1.18],
-            [zAsph, norm * spread * 1.05],
-            [zIris, norm * spread * 0.88],
-            [zDoublet, norm * spread * 0.68],
-            [zRearGroup, norm * spread * 0.42],
-            [zBody, norm * 4 * S * (1 - tFocus)]
-          ];
-
-          ctx.beginPath();
-          pts.forEach(([z, offY], idx) => {
-            const rx = stageCx + z * sinY;
-            const ry = stageCy - z * sinP * 0.35 + offY;
-            if (idx === 0) ctx.moveTo(rx, ry);
-            else ctx.lineTo(rx, ry);
-          });
-
-          const isOuter = Math.abs(norm) > 0.55;
-          ctx.strokeStyle = isOuter
-            ? `rgba(59, 232, 176, ${(rayAlpha * (0.35 + tFocus * 0.45)).toFixed(2)})`
-            : `rgba(218, 232, 250, ${(rayAlpha * (0.28 + tFocus * 0.38)).toFixed(2)})`;
-          ctx.lineWidth = isOuter ? 1.8 : 1.2;
-          ctx.stroke();
-        }
-      }
-
-      requestAnimationFrame(renderFrame);
-    }
-
-    renderFrame();
-  </script>
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+</script>
 </body>
 </html>
