@@ -30,7 +30,7 @@ git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.agen
 git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.claude/skills/gemini-frontend-design-pro
 ```
 
-Preview the 7 standalone, zero-dependency HTML demos locally:
+Preview the 8 standalone, zero-build-dependency HTML demos locally:
 
 ```bash
 cd gemini-frontend-design-pro
@@ -38,6 +38,16 @@ npx serve examples
 ```
 
 ## Examples
+
+### AERO 01 Fanless Desktop Air Monitor (v1.3.0 Showcase Flagship)
+
+Built under the `v1.3.0` editorial/showcase rules to demonstrate how hardware product pages avoid boxed dashboard grids. The hero centers on the product model (`AERO 01`) and category over matched studio photography in a single **Celadon Mist** tonal family. Scrolling down smoothly expands the dark chamber from a centered rounded card into a `100vw × 100dvh` full-bleed stage (and symmetrically retracts on upward or downward exit), driving the whole-to-exploded 4-layer hardware transition, laminar thermal airflow, 650nm laser scatter, and live labeled PM2.5/CO₂ readouts with zero progress bars or slider clutter.
+
+Source: [`examples/aero01-flagship/index.html`](./examples/aero01-flagship/index.html)
+
+| Full-Bleed Daylight Hero (`Celadon Mist` + Glass Island Nav) | Scroll-Driven Full-Bleed Stage (4-Layer Exploded Cutaway) |
+| --- | --- |
+| ![AERO 01 Hero](./showcase/demo9-aero01-hero.jpg) | ![AERO 01 Exploded Chamber](./showcase/demo9-aero01-chamber.jpg) |
 
 ### ABYSS-4000 Deep-Sea Submersible Console
 
@@ -67,11 +77,17 @@ Both Group A and Group B use the same `gemini-frontend-design` baseline rules an
 
 ![INFER-BENCH Controlled A/B](./showcase/compare-inferbench.png)
 
-### v1.1.0 Upgrade Comparison (`evals` branch)
+### Version Evolution & Smoke Regressions (`v1.0.0 → v1.3.0`, `evals` branch)
 
-Compared with `v1.0.0`, `v1.1.0` trims the 5 core skill files from 400 to **348 lines** (`-13%`), separates Implementation and Visual QA into distinct stages, removes dark/orange hardcoded defaults from the YAML template, and adds a 2-round repair cap plus a 5-line console check.
+- **`v1.1.0` (Debiasing & Bounded QA)**: Following a dual-agent adversarial review, removed hardcoded dark/orange defaults from the YAML template, split Implementation and Visual QA, added a 2-round repair cap and 5-line console audit, and eliminated light-mode color drift and mobile overflow.
+- **`v1.2.0` (Cohesive Tonal Systems & Studio Renders)**: Added 5 single-lineage tonal palettes in [`references/surface-geometry-lock.md`](./references/surface-geometry-lock.md) and explicit studio-render routing so physical hardware uses matched photography instead of crude Canvas wireframes.
+- **`v1.3.0` (Showcase Craft & Real-World Polish)**: While keeping all 5 core skill files at **394 lines total** (`<= 400`, zero runtime dependencies on `main`), codified key production constraints:
+  - Showcase vs. Utility art-direction split (macro whitespace, asymmetric layouts, adaptive floating glass island nav, Double-Bezel frames).
+  - Product Hero hierarchy (product model & category as monumental `<h1>`, no redundant hero buttons or divider lines across photography, frosted pills for text over textured backgrounds).
+  - Scroll-only bidirectional full-bleed portal (`rounded rect ↔ 100vw × 100dvh` with dynamic `--portal-ix/iy` HUD safe padding, zero progress bars/sliders, `cursor: default`, aspect-locked SVG callouts, self-explanatory labeled dynamic counters).
+  - Authentic non-AI copy hygiene (banning EN/CJK poetic filler and orphan CJK wraps) and 3-viewport QA (`1440×860`, `1280×680`, `390×844`).
 
-In the isolated [`evals`](https://github.com/endlessYoung/gemini-frontend-design-pro/tree/evals) branch, headless Chrome smoke tests at `1280×720` and `390×844` confirm that `v1.1.0` removes template color bias on light-mode briefs, preserves existing repo tokens on refactors, and reduces mobile horizontal overflow from `+89px` / `+514px` to **`0px`** (full report: [`evals/results/smoke-report-v1.1.0.md`](https://github.com/endlessYoung/gemini-frontend-design-pro/blob/evals/results/smoke-report-v1.1.0.md)).
+Full smoke evaluations and the `v1.0.0 → v1.1.0 → v1.3.0` side-by-side comparison live on the isolated [`evals`](https://github.com/endlessYoung/gemini-frontend-design-pro/tree/evals) branch (see [`evals/results/smoke-report-v1.3.0.md`](https://github.com/endlessYoung/gemini-frontend-design-pro/blob/evals/results/smoke-report-v1.3.0.md)).
 
 ## Workflow
 
@@ -81,15 +97,15 @@ For single-line copy edits or isolated bug fixes with no new layout or tokens, a
 2. **Stage 1 — Grill-me Frontier Interview**: Lock `opening_format`, `composition_mode`, visual primitives, and motion scope in 1–2 rounds.
 3. **Stage 2 — `FRONTEND-SPEC` Hard Stop Gate**: Confirm the concise 5-dimension YAML contract (with only 2 closed-set exemptions) before coding.
 4. **Stage 3 — Implementation**: Reuse `:root` / `@theme` tokens consistently with a single radius family, single border grammar, and zero forbidden chrome.
-5. **Stage 4 — Visual QA**: When browser tools are available, inspect desktop (opening + scrolled keyframes) and mobile (`390×844`) renders plus the 5-line overflow/console check, capping automatic `Fix → Recheck` at **2 rounds**; otherwise explicitly state `Visual QA: Skipped`.
+5. **Stage 4 — Visual QA**: When browser tools are available, inspect desktop (`1440×860` opening, keyframes, and portal transitions), compact laptop (`1280×680`), and mobile (`390×844`) renders plus the 5-line overflow/console check, capping automatic `Fix → Recheck` at **2 rounds**; otherwise explicitly state `Visual QA: Skipped`.
 
 ## References
 
 - [`SKILL.md`](./SKILL.md) — Progressive-loading entrypoint
 - [`references/grill-protocol.md`](./references/grill-protocol.md) — Repo Pre-Read & Frontier Interview rules
 - [`references/frontend-spec-template.yaml`](./references/frontend-spec-template.yaml) — 5-dimension `FRONTEND-SPEC` template
-- [`references/surface-geometry-lock.md`](./references/surface-geometry-lock.md) — Radius family, surface grammar & archetype overrides
-- [`references/motion-choreography.md`](./references/motion-choreography.md) — Scroll-driven 3D & physics motion guide
+- [`references/surface-geometry-lock.md`](./references/surface-geometry-lock.md) — Tonal palettes, showcase haptic primitives, radius/border locks & archetype overrides
+- [`references/motion-choreography.md`](./references/motion-choreography.md) — Scroll-driven bidirectional portals, aspect-locked callouts & physics motion guide
 
 ## Attribution & License
 

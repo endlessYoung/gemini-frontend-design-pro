@@ -24,14 +24,32 @@ Avoid generic fade-in-on-scroll. Map scroll intervals to **real domain physics**
 | **Engineering / Edge Network** | `0–50%` DAG build pipeline packet propagation → `50–100%` morphing into a 3D rotating global edge globe with live latency arcs. |
 | **Telemetry & Load Simulation** | Map scroll or segmented batch controls (`Batch 4 → 32 → 64`) to real system stress: KV-Cache block pressure, throughput vs. TTFT dual-track waveforms, and live token Logprobs confidence shading. |
 
-## 3. Canvas & SVG Craft Checks
+## 3. Canvas, SVG & Aspect-Lock Craft Checks
 
-- Scale `<canvas>` by `window.devicePixelRatio` on init and resize so lines and
-  typography stay razor-sharp on Retina/HiDPI screens.
-- Keep callout labels inside safe viewport margins (`cx` shifted when right-side
-  leader lines are used) and verify at `1120px`, `1440px`, and `390px` widths so
-  no text ever clips at the canvas edge.
-- Never use `transition: all`. Animate only `transform`, `opacity`, or
-  `clip-path` at `140ms–240ms` with `cubic-bezier(0.22, 1, 0.36, 1)`.
-- Honor `@media (prefers-reduced-motion: reduce)` by disabling continuous
-  scroll interpolation and exposing direct segmented keyframe buttons.
+- Scale `<canvas>` by `devicePixelRatio` on init and resize for Retina sharpness.
+- **Aspect-Lock Renders & Callouts**: Drive physical hardware layers and SVG
+  callout overlays from the same responsive height formula (`min(maxPx, 64dvh,
+  40vw)`), anchor Canvas emitters to live `getBoundingClientRect()`, keep
+  `overflow: visible` on callout SVGs, and verify at `1440×860`, `1280×680`, and
+  `390×844` so zero labels clip or collide with top HUD readouts.
+- Keep `cursor: default` on passive/scroll-driven stages (never `crosshair`
+  unless building a precision CAD or measurement tool).
+- Never use `transition: all`; animate only `transform`, `opacity`, `clip-path`,
+  or `stroke-dashoffset` (`140ms–240ms`, `cubic-bezier(0.22, 1, 0.36, 1)`), and
+  honor `@media (prefers-reduced-motion: reduce)`.
+
+## 4. Full-Page Immersion & Bidirectional Portal Choreography
+
+- **Scroll-Only Control (Zero Chrome Clutter)**: Vertical scroll alone drives
+  whole → exploded cutaway → live physics/stress states. Remove sliders, button
+  toolbars, and progress bars from showcase stages.
+- **Bidirectional Full-Bleed Portal**: Expand dark interactive stages via GPU
+  `clip-path: inset(iy ix iy ix round r)` from a centered rounded rectangle into
+  `100vw × 100dvh` full-bleed while pinned, and symmetrically retract to the
+  rounded rectangle on BOTH upward and downward exit. Bind inner HUD padding to
+  `calc(base + var(--portal-ix/iy))` so text never clips at the rounded border.
+- **Cinematic GPU Transitions**: Pair hero masked curtain reveals, continuous
+  cross-section background tone morphing, `clip-path` photo dolly-in, SVG
+  `stroke-dashoffset` callout drawing, and slow (`12–16s`) ambient daylight
+  drift. Never hijack native scroll or attach `backdrop-filter`/`blur()` to
+  scrolling containers.

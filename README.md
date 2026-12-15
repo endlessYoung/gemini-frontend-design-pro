@@ -38,7 +38,7 @@ git clone https://github.com/endlessYoung/gemini-frontend-design-pro.git ~/.clau
 
 ### 在本地查看内置示例
 
-`examples/` 目录下包含 7 个单文件 HTML 交互示例，不依赖任何外部 CDN 或构建工具，用浏览器直接打开文件，或通过本地静态服务预览即可：
+`examples/` 目录下包含 8 个零外部构建依赖的 HTML 交互示例（含一套带配套棚拍图的 `aero01-flagship/` 产品展示页），用浏览器直接打开文件，或通过本地静态服务预览即可：
 
 ```bash
 cd gemini-frontend-design-pro
@@ -58,6 +58,16 @@ npx serve examples
 > 本项目是一套面向 AI 编码 Agent 的设计规范与工作流技能（Agent Skill），文件读取、交互问询、代码编写与多视口截图验收均由宿主 Agent 完成。
 
 ## 示例展示
+
+### AERO 01 无风扇桌面空气监测仪（v1.3.0 展示型标杆）
+
+该示例按 `v1.3.0` 展示型美术规范构建，用于演示硬件产品页如何摆脱通用的边框卡片布局：首屏以商品型号 `AERO 01` 与品类名称为主视觉重心，配 5 张同光影棚拍图（全幅光影首屏、暗房整机、四层爆炸拆解、陶瓷微距、书桌实景）与青瓷雾（`Celadon Mist`）单一色系；滚轮下滑时，黑色拆解舞台以圆角矩形平滑铺展为 `100vw × 100dvh` 全宽画面（向上或向下滑出时对称收拢回圆角卡片），无进度条与滑块干扰，仅凭滚轮驱动整机到四层拆解、自然热对流粒子、650nm 激光散射与右上角 `PM2.5 实时浓度` 联动。
+
+源码文件：[`examples/aero01-flagship/index.html`](./examples/aero01-flagship/index.html)
+
+| 日光全幅首屏（青瓷雾单一色系 + 悬浮玻璃导航） | 滚轮全宽黑色舞台（实物四层拆解 + 实时读数） |
+| --- | --- |
+| ![AERO 01 首屏](./showcase/demo9-aero01-hero.jpg) | ![AERO 01 内部结构拆解](./showcase/demo9-aero01-chamber.jpg) |
 
 ### ABYSS-4000 深海载人潜器下潜控制台
 
@@ -99,11 +109,17 @@ npx serve examples
 
 ![INFER-BENCH 控制变量对照](./showcase/compare-inferbench.png)
 
-### v1.1.0 升级对比（独立 `evals` 分支冒烟回归）
+### 版本演进与回归对比（`v1.0.0 → v1.3.0`，独立 `evals` 分支）
 
-相比 `v1.0.0`，`v1.1.0` 将核心 5 份规范文件从 400 行精简至 **348 行**（`-13%`），拆清了独立的编码实现与 Visual QA 阶段，去除了 YAML 模板中的暗灰/橙色硬编码偏置，并补齐了 2 轮自动修复上限与 5 行控制台检查脚本。
+- **`v1.1.0`（架构收敛与去偏置）**：通过双 Agent 对抗评审，去掉 YAML 模板中的暗灰/橙色硬编码偏置，拆分独立的编码与 Visual QA 阶段，加入 2 轮自动修复上限与 5 行控制台检查脚本，消除浅色需求跑偏与移动端横向溢出。
+- **`v1.2.0`（单一色系与棚拍图路由）**：在 [`references/surface-geometry-lock.md`](./references/surface-geometry-lock.md) 补入 5 套同一色相家族的低饱和色盘，并明确实体硬件/空间展示优先生成同光影棚拍图，避免用简陋 Canvas 线框代替真实工业产品。
+- **`v1.3.0`（展示型规范与细节打磨）**：在保持 5 份核心规范总计 **394 行**（严格 ≤ 400 行、主分支零运行时依赖）的前提下，固化了以下实践约束：
+  - **展示型与控制台分流**：品牌/硬件页禁用均分边框卡片与贴边导航，改用大留白、非对称构图、自适应深浅玻璃岛导航与双层倒角相框。
+  - **商品首屏主次与可读性**：产品页以型号和品类为首屏主标题，不堆砌多余按钮或贯穿照片的横线；压在材质背景上的文字使用浅底磨砂胶囊保证对比度。
+  - **全宽双向滚轮过渡与无遮挡约束**：黑色交互舞台采用圆角矩形 ↔ 全宽双向 `clip-path` 过渡并同步动态内缩顶部边距，去除进度条、按钮栏与十字准星光标；硬件图与 SVG 标注锁定同一视口高度比例，动态跳动的数值必须附带明确标签与单位。
+  - **真实产品文案与三视口复检**：禁用诗意化 AI 套话并检查中文单字孤字换行，验收覆盖 `1440×860`、`1280×680`（常见笔记本窗口高度）与 `390×844` 三档视口。
 
-在不污染主分支的独立 [`evals`](https://github.com/endlessYoung/gemini-frontend-design-pro/tree/evals) 分支中，通过无头 Chrome 在 `1280×720` 与 `390×844` 双视口实测了模板去偏置（T2 白色陶瓷硬件页）与既有项目重构（T4 浅蓝告警台）：`v1.1.0` 消除了暗色偏置与既有令牌覆写，移动端横向溢出从 `+89px` / `+514px` 降至 **`0px`**（完整报告与对比图见 [`evals/results/smoke-report-v1.1.0.md`](https://github.com/endlessYoung/gemini-frontend-design-pro/blob/evals/results/smoke-report-v1.1.0.md)）。
+完整冒烟测试与 `v1.0.0 → v1.1.0 → v1.3.0` 同题演进对照图存放在独立 [`evals`](https://github.com/endlessYoung/gemini-frontend-design-pro/tree/evals) 分支（见 [`evals/results/smoke-report-v1.3.0.md`](https://github.com/endlessYoung/gemini-frontend-design-pro/blob/evals/results/smoke-report-v1.3.0.md)）。
 
 ## 执行流程
 
@@ -113,7 +129,7 @@ npx serve examples
 2. **Stage 1 · Grill-me 前沿问询**：按依赖关系分 1 到 2 轮提出无阻塞的高影响选项，每项给出基于项目事实的推荐值；遇到模糊的多风格合并诉求时追问一次，锁定具体组合模式。
 3. **Stage 2 · `FRONTEND-SPEC` 唯一硬门禁**：将确认结果整理为 50 行以内的五维 YAML 规格书（仅保留 2 个封闭豁免开关），经人工确认后再进入编码。
 4. **Stage 3 · 编码实现**：严格复用 `:root` / `@theme` 令牌实现页面，落实单一圆角族、单一边界语法与动效规范，不引入禁止装饰。
-5. **Stage 4 · Visual QA 渲染验收**：有浏览器工具时检查桌面（首屏及滚动关键帧）与移动端（`390×844`）渲染，并用 5 行控制台脚本核查横向溢出与报错，发现缺陷按 `Fix → Recheck` 最多自动修复 **2 轮**；无浏览器工具时诚实声明跳过视觉验收。
+5. **Stage 4 · Visual QA 渲染验收**：有浏览器工具时检查桌面（`1440×860` 首屏、滚动关键帧与圆角过渡态）、笔记本窄高屏（`1280×680`）与移动端（`390×844`）渲染，用 5 行控制台脚本核查横向溢出与报错，发现缺陷按 `Fix → Recheck` 最多自动修复 **2 轮**；无浏览器工具时诚实声明跳过视觉验收。
 
 ## 规范模块
 
@@ -121,8 +137,8 @@ npx serve examples
 | --- | --- | --- |
 | 问询与组合协议 | 事实与决策分离原则、前沿问询节奏、`shared / switched / layered / split` 组合规则 | [`references/grill-protocol.md`](./references/grill-protocol.md) |
 | 前端规格门禁模板 | 五维设计原语 YAML 模板，作为编码前的确认契约 | [`references/frontend-spec-template.yaml`](./references/frontend-spec-template.yaml) |
-| 几何与表面一致性锁 | 三选一圆角族、三选一边界语法、控制台等宽与紧凑字号豁免、参考图令牌提取 | [`references/surface-geometry-lock.md`](./references/surface-geometry-lock.md) |
-| 滚轮与物理动效规范 | `320vh–420vh` 锁屏轨道、阻尼 `rAF` 插值、物理关键帧映射与 `reduced-motion` 兼容 | [`references/motion-choreography.md`](./references/motion-choreography.md) |
+| 几何与表面一致性锁 | 5 套单一色系、展示型触感原语、三选一圆角族与边界语法、图片文字对比度与暗房无缝合成 | [`references/surface-geometry-lock.md`](./references/surface-geometry-lock.md) |
+| 滚轮与物理动效规范 | `320vh–420vh` 锁屏轨道、双向全宽圆角过渡、硬件与标注同高锁定、零冗余控件与 `reduced-motion` | [`references/motion-choreography.md`](./references/motion-choreography.md) |
 
 ## 目录结构
 
@@ -138,7 +154,7 @@ gemini-frontend-design-pro/
 │   ├── frontend-spec-template.yaml       # 五维 FRONTEND-SPEC 模板
 │   ├── surface-geometry-lock.md          # 圆角族、边界语法与原型豁免
 │   └── motion-choreography.md            # 滚轮分镜与三维物理动效规范
-├── examples/                             # 7 个零外部依赖的 HTML 交互示例
+├── examples/                             # 8 个零外部构建依赖的 HTML 交互示例（含 aero01-flagship/）
 └── showcase/                             # 流程图、问询记录、对照图与示例动图
 ```
 

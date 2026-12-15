@@ -1,16 +1,12 @@
 # Surface & Geometry Consistency Lock
 
-To eliminate cross-section visual drift (where the hero looks refined but
-below-the-fold sections devolve into generic cards), lock all four rules in
-`:root` before writing any component CSS. Never mix a second rule anywhere on
-the page.
+To eliminate cross-section visual drift, lock all four rules in `:root` before
+writing component CSS. Never mix a second rule anywhere on the page.
 
 ## 0. Cohesive Tonal Color Systems (When Palette Is Open)
 
-When the user does not specify exact colors, avoid generic gray-on-white or
-uncoordinated accent picks. Commit to **one cohesive tonal family** whose
-surfaces, borders, muted text, and accent share the same hue/material lineage
-(every pairing meets WCAG AA `>= 4.5:1`):
+When colors are unspecified, commit to **one cohesive tonal family** whose
+surfaces, borders, muted text, and accent share one hue lineage (WCAG AA `>= 4.5:1`):
 
 | Tonal Family | `surface_0 / 1 / 2` | `text_primary / muted` | `accent_sole` | Best Fit |
 |---|---|---|---|---|
@@ -42,27 +38,36 @@ surfaces, borders, muted text, and accent share the same hue/material lineage
   purely via crisp tonal background shifts (`#f3f5f8` vs `#ffffff`) and `1px`
   hairline dividers, with zero heavy box shadows.
 
+## 2b. Showcase & Editorial Haptic Primitives (Non-Console Pages)
+
+For product launches, brands, and editorial sites, prevent "spreadsheet UI":
+- **Floating Glass Island Nav**: Detached top pill (`backdrop-filter: blur(20px)`)
+  that auto-adapts light ↔ dark glass when crossing dark stages.
+- **Double-Bezel Enclosures**: Outer translucent tray (`padding: 8–10px`, radius
+  `28–32px`) + inner concentric core + `inset 0 1px 0` top rim + hue-matched
+  ambient shadow (never harsh pure black).
+- **Photo Contrast & Seamless Cutout Compositing**: Back any text over textured
+  photography with a frosted glass pill or tonal scrim (`>= 4.5:1`). Composite
+  dark-studio renders onto a static obsidian backdrop via `mix-blend-mode:
+  lighten` + radial feather mask so volumetric glow color shifts never expose
+  rectangular edge seams.
+- **Material Polish**: Fixed `opacity: 0.03` SVG film grain (`pointer-events:
+  none`) and `lining-nums tabular-nums` on serif display numerals.
+
 ## 3. Style Archetype Overrides
 
-Original baseline rules restrict monospace fonts and decorative numbering to
-prevent generic AI bloat. When the user explicitly locks one of these archetypes
-in Grill-me, apply the corresponding scoped override:
+When the user explicitly locks one of these archetypes in Grill-me, apply its
+scoped override:
 
-- **Precision DevTool / CLI / Telemetry Console**:
-  - Enable `mono_exemption: true` (e.g., `JetBrains Mono` / `IBM Plex Mono`) for
-    latencies, throughput readouts, memory addresses, coordinates, and SQL/token
-    streams.
-  - Enable `compact_telemetry_exemption: true` (4th `12px` compact scale step
-    with `font-variant-numeric: tabular-nums`) when approved in Round 2.
-- **Swiss Industrial / Architectural Blueprint**:
-  - Allow structured grid coordinates and physical dimension callouts directly
-    tied to Canvas/SVG geometry (never fake marketing `"LIVE"` dots).
+- **Precision DevTool / CLI / Telemetry Console**: Enable `mono_exemption: true`
+  (`JetBrains Mono` / `IBM Plex Mono`) for latencies, memory addresses,
+  coordinates, and token streams, plus `compact_12px_exemption: true` when
+  approved in Round 2.
+- **Swiss Industrial / Architectural Blueprint**: Allow structured grid
+  coordinates and dimension callouts tied directly to Canvas/SVG geometry.
 
 ## 4. Reference Anchor Extraction
 
-If the user supplies a reference screenshot or existing component:
-
-1. Extract its exact 3-step background ramp, border alpha, radius family, and
-   font weight pairs into `:root`.
-2. Reuse those exact tokens across every newly authored section — never invent
-   a new card style below the fold.
+When given a reference screenshot or component, extract its 3-step background
+ramp, border alpha, radius family, and font weight pairs into `:root`, and reuse
+those exact tokens across every section.

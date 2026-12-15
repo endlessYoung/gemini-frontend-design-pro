@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERO 01 — 无风扇桌面空气监测仪</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Noto+Serif+SC:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #E5EBE8;
+    --bg-warm: #EFECE5;
+    --bg-ceramic: #F7F6F1;
+    --chamber: #131B19;
+    --chamber-surface: #1B2623;
+    --ink: #17201D;
+    --ink-muted: #52615C;
+    --ink-soft: rgba(23, 32, 29, 0.48);
+    --hairline: rgba(23, 32, 29, 0.11);
+    --hairline-light: rgba(247, 246, 241, 0.12);
+    --accent: #245047;
+    --ochre: #A57F56;
+    --terracotta: #B8593B;
+    --font-serif: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --ease-mass: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    overflow-x: hidden;
+    transition: background-color 640ms var(--ease-mass);
+  }
+
+  /* Subtle archival paper film-grain overlay (fixed, GPU-safe) */
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Floating Detached Glass Island Navbar (auto-adapts light <-> dark over chamber) */
+  .nav-island {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 8px 10px 8px 24px;
+    border-radius: 999px;
+    background: rgba(247, 246, 241, 0.74);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(23, 32, 29, 0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 14px 36px rgba(23, 32, 29, 0.07);
+    transition:
+      background-color 520ms var(--ease-mass),
+      border-color 520ms var(--ease-mass),
+      box-shadow 520ms var(--ease-mass),
+      transform 520ms var(--ease-mass);
+  }
+
+  .nav-island.on-dark {
+    background: rgba(15, 22, 20, 0.88);
+    border-color: rgba(247, 246, 241, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 18px 42px rgba(0, 0, 0, 0.36);
+  }
+
+  .nav-island.on-dark .nav-brand { color: var(--bg-ceramic); }
+  .nav-island.on-dark .nav-links a { color: rgba(247, 246, 241, 0.68); }
+  .nav-island.on-dark .nav-links a:hover { color: var(--bg-ceramic); }
+  .nav-island.on-dark .btn-island { background: var(--bg-ceramic); color: var(--ink); }
+  .nav-island.on-dark .btn-island .btn-orb { background: rgba(23, 32, 29, 0.10); }
+
+  .nav-brand {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 240ms var(--ease-mass);
+    white-space: nowrap;
+  }
+
+  .nav-links a:hover { color: var(--ink); }
+
+  /* Tactile Button-in-Button CTA */
+  .btn-island {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 6px 6px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg-ceramic);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 320ms var(--ease-spring), background-color 320ms var(--ease-mass);
+    white-space: nowrap;
+  }
+
+  .btn-island:hover { background: var(--accent); }
+  .btn-island:active { transform: scale(0.97); }
+
+  .btn-orb {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(247, 246, 241, 0.14);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 420ms var(--ease-spring), background-color 320ms var(--ease-mass);
+  }
+
+  .btn-island:hover .btn-orb {
+    transform: translate(2px, -1px) scale(1.06);
+    background: rgba(247, 246, 241, 0.24);
+  }
+
+  .btn-island.light {
+    background: var(--bg-ceramic);
+    color: var(--ink);
+    box-shadow: 0 12px 32px rgba(23, 32, 29, 0.10);
+  }
+  .btn-island.light .btn-orb { background: rgba(23, 32, 29, 0.08); }
+  .btn-island.light:hover { background: #FFFFFF; }
+
+  /* SECTION 1: 100dvh Full-Bleed Atmospheric Editorial Hero */
+  .hero {
+    position: relative;
+    min-height: 100dvh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: #DCE3DF;
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 52%;
+    transform: scale(1.10);
+    opacity: 0;
+    transition: transform 1400ms var(--ease-mass), opacity 900ms var(--ease-mass);
+    will-change: transform;
+  }
+
+  body.loaded .hero-media img {
+    transform: scale(1.02);
+    opacity: 1;
+  }
+
+  /* Line-by-line masked editorial curtain entrance */
+  .mask-line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .mask-line > span {
+    display: block;
+    transform: translateY(108%);
+    opacity: 0;
+    transition: transform 980ms var(--ease-mass), opacity 760ms var(--ease-mass);
+  }
+
+  body.loaded .mask-line > span {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  body.loaded .mask-line.d2 > span { transition-delay: 130ms; }
+
+  .hero-stagger {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 820ms var(--ease-mass), transform 820ms var(--ease-mass);
+  }
+
+  body.loaded .hero-stagger { opacity: 1; transform: translateY(0); }
+  body.loaded .hero-stagger.s1 { transition-delay: 80ms; }
+  body.loaded .hero-stagger.s2 { transition-delay: 280ms; }
+  body.loaded .hero-stagger.s3 { transition-delay: 390ms; }
+  body.loaded .hero-stagger.s4 { transition-delay: 500ms; }
+
+  /* Whisper-soft natural daylight veil on left third only for effortless serif legibility */
+  .hero-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      102deg,
+      rgba(229, 235, 232, 0.82) 0%,
+      rgba(229, 235, 232, 0.44) 36%,
+      rgba(229, 235, 232, 0.0) 64%
+    );
+    pointer-events: none;
+  }
+
+  /* Ambient micro-life: subtle drifting morning window light band (14s organic cycle) */
+  .hero-sun-drift {
+    position: absolute;
+    inset: -10%;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(
+      118deg,
+      rgba(255, 253, 246, 0) 24%,
+      rgba(255, 253, 246, 0.16) 44%,
+      rgba(255, 253, 246, 0) 64%
+    );
+    animation: sunDrift 14s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+
+  @keyframes sunDrift {
+    0% { transform: translate3d(-14px, -6px, 0); opacity: 0.55; }
+    100% { transform: translate3d(18px, 10px, 0); opacity: 0.92; }
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 132px 56px 46px;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-copy {
+    max-width: 580px;
+    margin-top: 3vh;
+  }
+
+  .hero-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
+    margin-bottom: 28px;
+  }
+
+  .hero-model {
+    display: block;
+    font-size: clamp(3.6rem, 7.6vw, 6.8rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
+
+  .hero-product-name {
+    display: block;
+    font-size: clamp(1.7rem, 3.0vw, 2.65rem);
+    line-height: 1.26;
+    letter-spacing: 0.02em;
+    color: rgba(23, 32, 29, 0.88);
+    margin-top: 10px;
+  }
+
+  .hero-tagline {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.75;
+    color: var(--ink-muted);
+    max-width: 34ch;
+    margin-bottom: 0;
+  }
+
+  .hero-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-top: 12px;
+  }
+
+  .hero-metrics {
+    display: flex;
+    gap: 44px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-metric span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 3px;
+  }
+
+  .hero-metric strong {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .hero-caption {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    text-align: right;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(247, 246, 241, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 8px 24px rgba(23, 32, 29, 0.08);
+  }
+
+  /* SECTION 2: Macro-Whitespace Architectural Statement (transparent so body continuous tone blends seamlessly) */
+  .statement-sec {
+    background: transparent;
+    padding: 152px 56px 136px;
+  }
+
+  .statement-wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 72px;
+    align-items: end;
+  }
+
+  .monumental-num {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .monumental-num .num-label {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .monumental-num .num-row {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    line-height: 0.92;
+  }
+
+  .monumental-num .big {
+    font-family: var(--font-serif);
+    font-size: clamp(5.8rem, 13.5vw, 12.2rem);
+    font-weight: 300;
+    letter-spacing: -0.055em;
+    color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .monumental-num .unit {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 2.8vw, 2.6rem);
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .statement-essay h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 2.8vw, 2.55rem);
+    font-weight: 400;
+    line-height: 1.28;
+    margin-bottom: 20px;
+    color: var(--ink);
+  }
+
+  .statement-essay p {
+    font-size: 15.5px;
+    color: var(--ink-muted);
+    max-width: 44ch;
+  }
+
+  /* SECTION 3: 340vh Full-Bleed Cinema Portal (Rounded Rect <-> 100vw x 100dvh Obsidian Stage) */
+  .chamber-sec {
+    position: relative;
+    background: transparent;
+    height: 340vh;
+    padding: 0;
+    scroll-margin-top: 0;
+  }
+
+  .chamber-sticky {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .chamber-portal {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #0B110F;
+    color: var(--bg-ceramic);
+    overflow: hidden;
+    clip-path: inset(34px 80px 34px 80px round 36px);
+    will-change: clip-path;
+  }
+
+  .chamber-stage {
+    position: relative;
+    height: 100%;
+    width: 100%;
+  }
+
+  #flowBack,
+  #flowFront {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  #flowBack { z-index: 1; pointer-events: none; }
+  #flowFront { z-index: 4; cursor: default; }
+
+  /* Seamless Physical Hardware Layer (Whole <-> Exploded) */
+  .hardware-stage {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    height: min(490px, 64dvh, 40vw);
+    aspect-ratio: 4 / 3;
+    z-index: 2;
+    pointer-events: none;
+    mix-blend-mode: lighten;
+    -webkit-mask-image: radial-gradient(ellipse 46% 52% at 50% 50%, #000 44%, transparent 94%);
+    mask-image: radial-gradient(ellipse 46% 52% at 50% 50%, #000 44%, transparent 94%);
+  }
+
+  .hardware-stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    will-change: opacity, transform;
+  }
+
+  #imgWhole {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+
+  #imgExploded {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Precision SVG Callout Overlay for 4 Exploded Modules (height-locked 1:1 with .hardware-stage) */
+  .exploded-callouts {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    height: min(490px, 64dvh, 40vw);
+    aspect-ratio: 1160 / 500;
+    overflow: visible;
+    z-index: 5;
+    pointer-events: none;
+    transition: opacity 420ms var(--ease-mass);
+  }
+
+  .chamber-hud-top {
+    position: relative;
+    z-index: 6;
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: calc(84px + var(--portal-iy, 0px)) calc(56px + var(--portal-ix, 0px)) 0;
+    pointer-events: none;
+  }
+
+  .chamber-hud-top h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 2.8vw, 2.55rem);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    font-variant-numeric: lining-nums;
+    color: var(--bg-ceramic);
+    margin-bottom: 8px;
+  }
+
+  .chamber-hud-top p {
+    font-size: 14.5px;
+    color: rgba(247, 246, 241, 0.64);
+    max-width: 42ch;
+  }
+
+  .chamber-hud-top h2,
+  .chamber-hud-top p {
+    transition: opacity 380ms var(--ease-mass), transform 380ms var(--ease-mass);
+  }
+
+  .hud-switching {
+    opacity: 0 !important;
+    transform: translateY(10px) !important;
+  }
+
+  .chamber-readout {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chamber-readout .pm-kicker {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: rgba(247, 246, 241, 0.66);
+    margin-bottom: 4px;
+  }
+
+  .chamber-readout .pm-value-row {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .chamber-readout .pm-big {
+    font-family: var(--font-serif);
+    font-size: clamp(44px, 5.8vh, 62px);
+    font-weight: 400;
+    line-height: 1;
+    color: #A7D7CA;
+    font-variant-numeric: lining-nums tabular-nums;
+    transition: color 500ms var(--ease-mass);
+  }
+
+  .chamber-readout .pm-unit {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(247, 246, 241, 0.72);
+  }
+
+  .chamber-readout .pm-meta {
+    font-size: 12.5px;
+    color: rgba(247, 246, 241, 0.64);
+    margin-top: 6px;
+  }
+
+  /* SECTION 4: Asymmetric Editorial Gallery (Materiality + Lifestyle) */
+  .gallery-sec {
+    background: transparent;
+    padding: 148px 56px;
+  }
+
+  .gallery-wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 136px;
+  }
+
+  .asym-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.85fr);
+    gap: 72px;
+    align-items: center;
+  }
+
+  .photo-bezel {
+    padding: 9px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.46);
+    border: 1px solid rgba(23, 32, 29, 0.07);
+    box-shadow: 0 32px 90px rgba(23, 32, 29, 0.08);
+  }
+
+  .photo-frame {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #DCE3DF;
+    clip-path: inset(8% 0 0 0 round 20px);
+    transition: clip-path 1050ms var(--ease-mass);
+  }
+
+  .reveal.in .photo-frame {
+    clip-path: inset(0% 0 0 0 round 20px);
+  }
+
+  .photo-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: scale(1.10);
+    transition: transform 1200ms var(--ease-mass);
+    will-change: transform;
+  }
+
+  .reveal.in .photo-frame img {
+    transform: scale(1.03);
+  }
+
+  .photo-frame:hover img {
+    transform: scale(1.06);
+  }
+
+  /* Staggered hairline cascades inside editorial & spec lists */
+  .tactile-item,
+  .spec-item {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 700ms var(--ease-mass), transform 700ms var(--ease-mass);
+  }
+
+  .reveal.in .tactile-item,
+  .reveal.in .spec-item {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal.in .tactile-item:nth-child(2), .reveal.in .spec-item:nth-child(2) { transition-delay: 75ms; }
+  .reveal.in .tactile-item:nth-child(3), .reveal.in .spec-item:nth-child(3) { transition-delay: 150ms; }
+  .reveal.in .spec-item:nth-child(4) { transition-delay: 225ms; }
+  .reveal.in .spec-item:nth-child(5) { transition-delay: 300ms; }
+  .reveal.in .spec-item:nth-child(6) { transition-delay: 375ms; }
+  .reveal.in .spec-item:nth-child(7) { transition-delay: 450ms; }
+
+  .editorial-col h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.2vw, 2.9rem);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 22px;
+  }
+
+  .editorial-col p {
+    font-size: 15.5px;
+    color: var(--ink-muted);
+    max-width: 40ch;
+    margin-bottom: 34px;
+  }
+
+  .tactile-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tactile-item {
+    padding: 18px 0;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .tactile-item strong {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .tactile-item span {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    text-align: right;
+  }
+
+  /* Offset Living Scene with Floating Editorial Note */
+  .living-block {
+    position: relative;
+    padding-bottom: 44px;
+  }
+
+  /* Living scene viewport dolly-in expansion controlled smoothly by scroll */
+  .living-photo-wrap {
+    width: 86%;
+    margin-left: auto;
+    will-change: transform, clip-path;
+  }
+
+  .living-float-card {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 410px;
+    padding: 36px 38px;
+    border-radius: 24px;
+    background: rgba(247, 246, 241, 0.86);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(23, 32, 29, 0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 28px 80px rgba(23, 32, 29, 0.09);
+  }
+
+  .living-float-card h3 {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 14px;
+  }
+
+  .living-float-card p {
+    font-size: 14.5px;
+    color: var(--ink-muted);
+  }
+
+  /* SECTION 5: Museum Catalog Specification Sheet (No Vertical Spreadsheet Cages) */
+  .spec-sec {
+    background: transparent;
+    padding: 140px 56px 120px;
+  }
+
+  .spec-wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: 80px;
+    align-items: start;
+  }
+
+  .spec-lead {
+    position: sticky;
+    top: 112px;
+  }
+
+  .spec-lead h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(2.1rem, 3.4vw, 3.1rem);
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 18px;
+  }
+
+  .spec-lead p {
+    font-size: 15px;
+    color: var(--ink-muted);
+    max-width: 30ch;
+  }
+
+  .spec-table {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .spec-item {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 24px;
+    padding: 22px 0;
+    border-top: 1px solid var(--hairline);
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spec-item dt {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  .spec-item dd {
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* Tranquil Monumental Footer */
+  footer {
+    background: transparent;
+    padding: 48px 56px 56px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .footer-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .footer-wordmark {
+    font-family: var(--font-serif);
+    font-size: clamp(4.2rem, 13vw, 11.5rem);
+    font-weight: 300;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    font-variant-numeric: lining-nums;
+    color: rgba(23, 32, 29, 0.10);
+    user-select: none;
+    margin-bottom: 28px;
+  }
+
+  .footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  /* Smooth Mass-Weighted Scroll Reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(34px);
+    transition: opacity 880ms var(--ease-mass), transform 880ms var(--ease-mass);
+  }
+
+  .reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Mobile Override (< 860px) — Zero Overflow, Zero Overlaps */
+  @media (max-width: 860px) {
+    .nav-island {
+      top: 14px;
+      width: calc(100% - 28px);
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 8px 7px 18px;
+    }
+    .nav-links { display: none; }
+    .hero { min-height: auto; background: var(--bg); }
+    .hero-media {
+      position: relative;
+      order: 2;
+      height: 360px;
+      margin: 0 16px 24px;
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(23, 32, 29, 0.10);
+    }
+    .hero-veil { display: none; }
+    /* Ambient micro-life: subtle drifting morning window light band (14s organic cycle) */
+  .hero-sun-drift {
+    position: absolute;
+    inset: -10%;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(
+      118deg,
+      rgba(255, 253, 246, 0) 24%,
+      rgba(255, 253, 246, 0.16) 44%,
+      rgba(255, 253, 246, 0) 64%
+    );
+    animation: sunDrift 14s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+
+  @keyframes sunDrift {
+    0% { transform: translate3d(-14px, -6px, 0); opacity: 0.55; }
+    100% { transform: translate3d(18px, 10px, 0); opacity: 0.92; }
+  }
+
+    .hero-inner {
+      min-height: auto;
+      padding: 98px 20px 26px;
+      order: 1;
+      gap: 28px;
+    }
+    .hero-model { font-size: 56px; }
+    .hero-product-name { font-size: 26px; margin-top: 8px; }
+    .hero-tagline { font-size: 17px; }
+    .hero-media img { object-position: 62% 56%; }
+    .hero-foot { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .hero-metrics { gap: 22px; flex-wrap: wrap; }
+    .hero-caption { text-align: left; }
+
+    .statement-sec { padding: 84px 20px 72px; }
+    .statement-wrap { grid-template-columns: 1fr; gap: 32px; }
+
+    .chamber-sec { height: 260vh; padding: 0; }
+    .hardware-stage { top: 64%; height: auto; width: 84%; }
+    .exploded-callouts { display: none; }
+    .chamber-hud-top { flex-direction: column; gap: 10px; padding: calc(76px + var(--portal-iy, 0px)) calc(22px + var(--portal-ix, 0px)) 0; }
+    .chamber-hud-top p { font-size: 13px; }
+    .chamber-readout { text-align: left; }
+    .chamber-readout .pm-big { font-size: 36px; }
+
+    .gallery-sec { padding: 84px 20px; }
+    .gallery-wrap { gap: 68px; }
+    .asym-row { grid-template-columns: 1fr; gap: 32px; }
+    .living-block { padding-bottom: 0; }
+    .living-photo-wrap { width: 100%; margin-left: 0; margin-bottom: 20px; }
+    .living-float-card { position: static; width: 100%; padding: 26px 22px; }
+
+    .spec-sec { padding: 84px 20px 72px; }
+    .spec-wrap { grid-template-columns: 1fr; gap: 36px; }
+    .spec-lead { position: static; }
+    .spec-item { grid-template-columns: 1fr; gap: 6px; padding: 16px 0; }
+
+    footer { padding: 36px 20px 44px; }
+    .footer-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .tactile-item, .spec-item, .hero-stagger, .mask-line > span {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    .hero-sun-drift { animation: none !important; }
+    .photo-frame { clip-path: none !important; }
+    .hero-media img, .photo-frame img { transform: none !important; opacity: 1 !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <nav class="nav-island" id="navIsland" aria-label="主导航">
+    <a class="nav-brand" href="#top">AERO 01</a>
+    <div class="nav-links">
+      <a href="#silence">静音设计</a>
+      <a href="#chamber">内部结构</a>
+      <a href="#material">陶瓷机身</a>
+      <a href="#specs">技术规格</a>
+    </div>
+    <a class="btn-island" href="#chamber">
+      <span>查看结构</span>
+      <span class="btn-orb" aria-hidden="true">↗</span>
+    </a>
+  </nav>
+
+  <!-- SECTION 1: Full-Bleed Architectural Daylight Hero -->
+  <section class="hero" id="top">
+    <div class="hero-media">
+      <img id="heroImg" src="assets/hero.jpg" alt="AERO 01 白色氧化锆陶瓷桌面空气监测仪" />
+    </div>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-sun-drift" aria-hidden="true"></div>
+
+    <div class="hero-inner" id="heroInner">
+      <div class="hero-copy">
+        <h1 class="hero-title">
+          <span class="mask-line"><span class="hero-model">AERO 01</span></span>
+          <span class="mask-line d2"><span class="hero-product-name">桌面空气监测仪</span></span>
+        </h1>
+        <p class="hero-tagline hero-stagger s2">没有风扇，安静测空气。</p>
+        <p class="hero-sub hero-stagger s3">未施釉氧化锆陶瓷机身，靠自然热对流持续采样 PM2.5 与二氧化碳，适合放床头或书桌。</p>
+      </div>
+
+      <div class="hero-foot hero-stagger s4">
+        <div class="hero-metrics">
+          <div class="hero-metric"><span>PM2.5</span><strong>11 μg/m³</strong></div>
+          <div class="hero-metric"><span>工作噪声</span><strong>16.4 dBA</strong></div>
+          <div class="hero-metric"><span>外壳材质</span><strong>氧化锆陶瓷</strong></div>
+        </div>
+        <div class="hero-caption">激光散射颗粒物 · NDIR 二氧化碳传感</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Macro-Whitespace Statement -->
+  <section class="statement-sec" id="silence">
+    <div class="statement-wrap reveal">
+      <div class="monumental-num">
+        <div class="num-label">无风扇运行实测噪声</div>
+        <div class="num-row">
+          <span class="big" id="dbaCounter">16.4</span>
+          <span class="unit">dBA</span>
+        </div>
+      </div>
+      <div class="statement-essay">
+        <h2>去掉风扇，<br>晚上放床头也听不见声音。</h2>
+        <p>普通空气检测仪靠微型风扇抽气，用久了积灰、容易发出嗡嗡声。AERO 01 取消了所有转动部件，利用机身内部轻微温差让空气自然向上流动，穿过光学测量腔，再从顶部微孔排出。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 340vh Full-Bleed Cinema Portal (Rounded Rect <-> 100vw x 100dvh Obsidian Stage) -->
+  <section class="chamber-sec" id="chamber">
+    <div class="chamber-sticky">
+      <div class="chamber-portal" id="chamberPortal">
+        <div class="chamber-stage">
+          <!-- Back layer: ambient volumetric convection filaments -->
+          <canvas id="flowBack"></canvas>
+
+          <!-- Middle layer: matched dark-studio whole & 4-layer exploded hardware renders -->
+          <div class="hardware-stage" id="hardwareStage" aria-label="AERO 01 实物与四层结构拆解视图">
+            <img id="imgWhole" src="assets/chamber-whole.jpg" alt="AERO 01 暗房整机实物" />
+            <img id="imgExploded" src="assets/chamber-exploded.jpg" alt="AERO 01 四层垂直结构爆炸拆解" />
+          </div>
+
+          <!-- Front layer: thermal plume emerging from top grille + 650nm laser scatter inside optical core -->
+          <canvas id="flowFront"></canvas>
+
+          <!-- Crisp SVG engineering callouts aligned to the 4 exploded physical modules -->
+          <svg class="exploded-callouts" id="explodedCallouts" viewBox="0 0 1160 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g id="callout1">
+              <circle cx="636" cy="92" r="3.5" fill="#A7D7CA"/>
+              <polyline points="636,92 724,68 784,68" stroke="rgba(167,215,202,0.68)" stroke-width="1.2"/>
+              <text x="796" y="65" fill="#F7F6F1" font-size="14" font-weight="600" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">顶部陶瓷出风盖</text>
+              <text x="796" y="84" fill="rgba(247,246,241,0.62)" font-size="12" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">360 个 0.65mm 微孔，防落灰</text>
+            </g>
+            <g id="callout2">
+              <circle cx="508" cy="194" r="3.5" fill="#A7D7CA"/>
+              <polyline points="508,194 420,174 360,174" stroke="rgba(167,215,202,0.68)" stroke-width="1.2"/>
+              <text x="348" y="171" text-anchor="end" fill="#F7F6F1" font-size="14" font-weight="600" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">氧化锆陶瓷机身</text>
+              <text x="348" y="190" text-anchor="end" fill="rgba(247,246,241,0.62)" font-size="12" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">嵌入 1.02 英寸墨水屏，无背光</text>
+            </g>
+            <g id="callout3">
+              <circle cx="648" cy="312" r="3.5" fill="#DFC498"/>
+              <polyline points="648,312 728,300 784,300" stroke="rgba(223,196,152,0.74)" stroke-width="1.2"/>
+              <text x="796" y="297" fill="#F7F6F1" font-size="14" font-weight="600" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">激光 + 二氧化碳传感模块</text>
+              <text x="796" y="316" fill="rgba(247,246,241,0.62)" font-size="12" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">650nm 激光测 PM2.5 · NDIR 测 CO₂</text>
+            </g>
+            <g id="callout4">
+              <circle cx="508" cy="412" r="3.5" fill="#A7D7CA"/>
+              <polyline points="508,412 420,400 360,400" stroke="rgba(167,215,202,0.68)" stroke-width="1.2"/>
+              <text x="348" y="397" text-anchor="end" fill="#F7F6F1" font-size="14" font-weight="600" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">阳极氧化铝底座</text>
+              <text x="348" y="416" text-anchor="end" fill="rgba(247,246,241,0.62)" font-size="12" font-family="Plus Jakarta Sans, PingFang SC, Microsoft YaHei, sans-serif">底部环形进气槽，自然引流</text>
+            </g>
+          </svg>
+
+          <div class="chamber-hud-top">
+            <div>
+              <h2 id="chamberTitle">自然热对流采样</h2>
+              <p id="chamberDesc">底部进气、顶部出气，靠微弱温差维持稳定气流，连续工作无噪音。</p>
+            </div>
+            <div class="chamber-readout">
+              <div class="pm-kicker">PM2.5 实时浓度</div>
+              <div class="pm-value-row">
+                <span class="pm-big" id="pmBig">11</span>
+                <span class="pm-unit">μg/m³</span>
+              </div>
+              <div class="pm-meta" id="pmMeta">二氧化碳 426 ppm · 空气洁净</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Asymmetric Editorial Gallery -->
+  <section class="gallery-sec" id="material">
+    <div class="gallery-wrap">
+      <!-- Row A: 62% Macro Photograph + 38% Tactile Prose -->
+      <div class="asym-row reveal">
+        <div class="photo-bezel">
+          <div class="photo-frame">
+            <img class="parallax-img" src="assets/macro.jpg" alt="AERO 01 顶部氧化锆素瓷微孔阵列与嵌入式墨水屏微距特写" />
+          </div>
+        </div>
+
+        <div class="editorial-col">
+          <h2>未施釉陶瓷，<br>放窗边也不反光。</h2>
+          <p>外壳采用氧化锆陶瓷经 1,450 °C 高温烧结后微砂打磨，表面细腻哑光，日常不沾指纹，也不会像塑料机身那样在日光下泛白刺眼。</p>
+          <div class="tactile-list">
+            <div class="tactile-item">
+              <strong>360 个激光微孔</strong>
+              <span>孔径 0.65 mm，出风均匀不易落灰</span>
+            </div>
+            <div class="tactile-item">
+              <strong>1.02 英寸墨水屏</strong>
+              <span>无背光设计，夜间关灯不发光</span>
+            </div>
+            <div class="tactile-item">
+              <strong>0.4 mm 倒角边缘</strong>
+              <span>轮廓利落，拿取时边缘不割手</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row B: Offset Full-Width Lifestyle + Floating Frosted Note -->
+      <div class="living-block reveal">
+        <div class="living-photo-wrap" id="livingDolly">
+          <div class="photo-bezel">
+            <div class="photo-frame">
+              <img class="parallax-img" src="assets/lifestyle.jpg" alt="AERO 01 放在木质书桌上的实景" />
+            </div>
+          </div>
+        </div>
+        <div class="living-float-card" id="livingCard">
+          <h3>不闪烁，不抢眼，<br>需要时看一眼就行。</h3>
+          <p>机身上没有彩色灯环，也没有常亮指示灯。正面墨水屏每分钟静默刷新读数，晚上关灯后不发光、不打扰睡眠。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Museum Catalog Specification Sheet -->
+  <section class="spec-sec" id="specs">
+    <div class="spec-wrap reveal">
+      <div class="spec-lead">
+        <h2>技术规格</h2>
+        <p>每台设备出厂前均在 23 °C、50% 相对湿度标准舱内完成校准。</p>
+      </div>
+
+      <dl class="spec-table">
+        <div class="spec-item"><dt>PM2.5 传感器</dt><dd>650 nm 激光散射模组 · 0–1,000 μg/m³（分辨率 1 μg/m³）</dd></div>
+        <div class="spec-item"><dt>二氧化碳传感器</dt><dd>双通道 NDIR 红外传感 · 400–5,000 ppm（±30 ppm）</dd></div>
+        <div class="spec-item"><dt>进气方式</dt><dd>无风扇自然热对流风道 · 工作噪声 16.4 dBA</dd></div>
+        <div class="spec-item"><dt>屏幕</dt><dd>1.02 英寸嵌入式电子墨水屏 · 无背光</dd></div>
+        <div class="spec-item"><dt>机身材质</dt><dd>未施釉氧化锆陶瓷 · CNC 喷砂阳极氧化铝底座</dd></div>
+        <div class="spec-item"><dt>尺寸与重量</dt><dd>98 × 98 × 148 mm · 520 g</dd></div>
+        <div class="spec-item"><dt>供电与连接</dt><dd>USB-C（5V / 1A）· 支持 Thread / Matter 本地离线接入</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-wordmark">AERO 01</div>
+      <div class="footer-bar">
+        <span>AERO 01 · 桌面空气监测仪</span>
+        <span>PM2.5 · CO₂ · 无风扇静音设计</span>
+      </div>
+    </div>
+  </footer>
+
+<script>
+(() => {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heroImg = document.getElementById('heroImg');
+  const heroInner = document.getElementById('heroInner');
+  const navIsland = document.getElementById('navIsland');
+  const chamberPortal = document.getElementById('chamberPortal');
+  const livingCard = document.getElementById('livingCard');
+  const livingDolly = document.getElementById('livingDolly');
+  const silenceSec = document.getElementById('silence');
+  const gallerySec = document.getElementById('material');
+  const specSec = document.getElementById('specs');
+  const parallaxImgs = [...document.querySelectorAll('.parallax-img')];
+  const dbaCounter = document.getElementById('dbaCounter');
+
+  // Subtle dual-layer magnetic hover on Button-in-Button CTAs (desktop pointer only)
+  if (!reduced && window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.btn-island').forEach((btn) => {
+      const orb = btn.querySelector('.btn-orb');
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        const dy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        btn.style.transform = `translate3d(${(dx * 4).toFixed(1)}px, ${(dy * 3).toFixed(1)}px, 0)`;
+        if (orb) orb.style.transform = `translate3d(${(dx * 6 + 1.5).toFixed(1)}px, ${(dy * 4 - 1).toFixed(1)}px, 0) scale(1.06)`;
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transform = '';
+        if (orb) orb.style.transform = '';
+      });
+    });
+  }
+
+  // 1. Cinematic Opening Curtain Trigger
+  requestAnimationFrame(() => document.body.classList.add('loaded'));
+
+  // 2. Smooth IntersectionObserver reveals + 16.4 dBA precision numeric roll-up
+  let dbaAnimated = false;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        if (!dbaAnimated && e.target.contains(dbaCounter) && !reduced) {
+          dbaAnimated = true;
+          const startTs = performance.now();
+          const dur = 1100;
+          const stepNum = (now) => {
+            const t = Math.min(1, (now - startTs) / dur);
+            const ease = 1 - Math.pow(1 - t, 4);
+            dbaCounter.textContent = (ease * 16.4).toFixed(1);
+            if (t < 1) requestAnimationFrame(stepNum);
+            else dbaCounter.textContent = '16.4';
+          };
+          requestAnimationFrame(stepNum);
+        }
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.14 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // 3. Unified GPU Scroll Choreography: Hero Parallax, Bidirectional Rounded-Rect <-> Full-Bleed Black Portal, Adaptive Nav & Gallery Depth
+  function updatePageMotion() {
+    const sy = window.scrollY;
+    const vw = window.innerWidth;
+    const vh = Math.max(1, window.innerHeight);
+
+    // Continuous atmospheric daylight tone morphing across sections
+    const midY = sy + vh * 0.45;
+    if (midY >= specSec.offsetTop) document.body.style.backgroundColor = '#F7F6F1';
+    else if (midY >= gallerySec.offsetTop) document.body.style.backgroundColor = '#E5EBE8';
+    else if (midY >= silenceSec.offsetTop) document.body.style.backgroundColor = '#EFECE5';
+    else document.body.style.backgroundColor = '#E5EBE8';
+
+    // Bidirectional Full-Bleed Portal Transition (Rounded Rect on entry / scroll-up exit / scroll-down exit <-> 100vw x 100dvh full black while pinned)
+    const cRect = chamberSec.getBoundingClientRect();
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const smooth01 = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
+    const enterT = smooth01(1 - Math.max(0, cRect.top) / (vh * 0.58));
+    const exitT = smooth01(Math.max(0, vh - cRect.bottom) / (vh * 0.58));
+    const openT = reduced ? 1 : enterT * (1 - exitT);
+
+    const maxInsetX = vw > 860 ? Math.min(86, vw * 0.068) : 16;
+    const maxInsetY = vw > 860 ? 34 : 20;
+    const maxRadius = vw > 860 ? 36 : 26;
+    const ix = (1 - openT) * maxInsetX;
+    const iy = (1 - openT) * maxInsetY;
+    const rad = (1 - openT) * maxRadius;
+    chamberPortal.style.setProperty('--portal-ix', `${ix.toFixed(1)}px`);
+    chamberPortal.style.setProperty('--portal-iy', `${iy.toFixed(1)}px`);
+    chamberPortal.style.clipPath = `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px ${iy.toFixed(1)}px ${ix.toFixed(1)}px round ${rad.toFixed(1)}px)`;
+
+    // Adaptive Dark/Light Floating Glass Island Nav
+    const inDark = cRect.top < 72 && cRect.bottom > 110 && openT > 0.55;
+    navIsland.classList.toggle('on-dark', inDark);
+
+    if (!reduced && vw > 860) {
+      const hRatio = clamp01(sy / vh);
+      heroImg.style.transform = `scale(${(1.02 + hRatio * 0.08).toFixed(4)}) translateY(${(hRatio * 28).toFixed(1)}px)`;
+      heroInner.style.transform = `translateY(${(-hRatio * 34).toFixed(1)}px)`;
+      heroInner.style.opacity = String(Math.max(0, 1 - hRatio * 1.15).toFixed(3));
+
+      parallaxImgs.forEach((img) => {
+        const pr = img.parentElement.getBoundingClientRect();
+        const norm = ((pr.top + pr.height * 0.5) - vh * 0.5) / vh;
+        const shift = Math.max(-24, Math.min(24, norm * 32));
+        img.style.transform = `scale(1.07) translateY(${shift.toFixed(1)}px)`;
+      });
+      if (livingDolly) {
+        const dr = livingDolly.getBoundingClientRect();
+        const dollyT = clamp01((vh - dr.top) / (vh * 0.78));
+        const insetPct = (1 - dollyT) * 5.5;
+        livingDolly.style.clipPath = `inset(0 ${insetPct.toFixed(2)}% 0 ${insetPct.toFixed(2)}% round 28px)`;
+        livingDolly.style.transform = `scale(${(0.96 + dollyT * 0.04).toFixed(4)})`;
+      }
+      if (livingCard) {
+        const lr = livingCard.parentElement.getBoundingClientRect();
+        const lNorm = ((lr.top + lr.height * 0.5) - vh * 0.5) / vh;
+        livingCard.style.transform = `translateY(${Math.max(-26, Math.min(26, -lNorm * 34)).toFixed(1)}px)`;
+      }
+    }
+  }
+
+  let scrollQueued = false;
+  window.addEventListener('scroll', () => {
+    if (!scrollQueued) {
+      requestAnimationFrame(() => {
+        updatePageMotion();
+        scrollQueued = false;
+      });
+      scrollQueued = true;
+    }
+  }, { passive: true });
+
+  // 3. Scroll-Driven Dual-Layer Laminar Convection + Physical Exploded Hardware Choreography
+  const chamberSec = document.getElementById('chamber');
+  const hardwareStage = document.getElementById('hardwareStage');
+  const backCv = document.getElementById('flowBack');
+  const bctx = backCv.getContext('2d');
+  const frontCv = document.getElementById('flowFront');
+  const fctx = frontCv.getContext('2d');
+  const imgWhole = document.getElementById('imgWhole');
+  const imgExploded = document.getElementById('imgExploded');
+  const calloutGroups = [
+    document.getElementById('callout1'),
+    document.getElementById('callout2'),
+    document.getElementById('callout3'),
+    document.getElementById('callout4'),
+  ];
+  const chamberTitle = document.getElementById('chamberTitle');
+  const chamberDesc = document.getElementById('chamberDesc');
+  const pmBig = document.getElementById('pmBig');
+  const pmMeta = document.getElementById('pmMeta');
+
+  let targetP = 0, currentP = 0, manualLock = false;
+  let pointer = { x: -999, y: -999, active: false };
+  let W = 1000, H = 680, dpr = 1;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = frontCv.getBoundingClientRect();
+    W = Math.max(10, rect.width);
+    H = Math.max(10, rect.height);
+    [backCv, frontCv].forEach((c) => {
+      c.width = Math.round(W * dpr);
+      c.height = Math.round(H * dpr);
+    });
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  frontCv.addEventListener('pointermove', (e) => {
+    const r = frontCv.getBoundingClientRect();
+    pointer = { x: e.clientX - r.left, y: e.clientY - r.top, active: true };
+  });
+  frontCv.addEventListener('pointerleave', () => { pointer.active = false; });
+
+  const backParticles = Array.from({ length: 110 }, (_, i) => ({
+    x: (i / 110) * 1.12 - 0.06,
+    y: Math.random(),
+    speed: 0.25 + Math.random() * 0.42,
+    phase: Math.random() * Math.PI * 2,
+    len: 34 + Math.random() * 52,
+    alpha: 0.14 + Math.random() * 0.34,
+    w: 0.7 + Math.random() * 1.0,
+  }));
+
+  const coreSpecks = Array.from({ length: 48 }, () => ({
+    ox: (Math.random() - 0.5) * 180,
+    y: Math.random(),
+    speed: 0.35 + Math.random() * 0.55,
+    phase: Math.random() * Math.PI * 2,
+    r: 1.0 + Math.random() * 1.6,
+  }));
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function smoothstep(e0, e1, x) {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  function computeScrollP() {
+    const rect = chamberSec.getBoundingClientRect();
+    const scrollable = Math.max(1, rect.height - window.innerHeight);
+    return clamp(-rect.top / scrollable, 0, 1);
+  }
+
+  window.addEventListener('scroll', () => {
+    manualLock = false;
+    targetP = computeScrollP();
+  }, { passive: true });
+
+  // Deterministic QA hook for scroll keyframes (0..1)
+  window.setChamberProgress = (p) => {
+    manualLock = true;
+    targetP = clamp(p, 0, 1);
+    currentP = targetP;
+  };
+
+  // Pre-compute SVG leader wire lengths for smooth stroke-dashoffset scroll drawing
+  const calloutLines = calloutGroups.map((g) => {
+    const poly = g ? g.querySelector('polyline') : null;
+    if (!poly) return null;
+    const len = poly.getTotalLength();
+    poly.style.strokeDasharray = String(len);
+    poly.style.strokeDashoffset = String(len);
+    return { poly, len };
+  });
+  let lastChapter = -1;
+  let hudTimer = null;
+  const chapterMeta = [
+    { title: '自然热对流采样', desc: '底部进气、顶部出气，靠微弱温差维持稳定气流，连续工作无噪音。' },
+    { title: '内部四层结构', desc: '顶部出风盖、陶瓷外壳、传感模块与铝制底座，内部不含风扇。' },
+    { title: '颗粒物实时检测', desc: '室内颗粒物升高时，空气穿过 650nm 激光产生散射，右上角 PM2.5 读数同步变色提醒。' },
+  ];
+
+  targetP = computeScrollP();
+  currentP = targetP;
+  updatePageMotion();
+
+  let time = 0;
+  function render() {
+    time += 0.014;
+    if (!manualLock) {
+      if (reduced) currentP = targetP;
+      else currentP += (targetP - currentP) * 0.11;
+    }
+
+    // Scroll Narrative Mapping (0% -> 100%):
+    // 0% - 24%: Whole ceramic monolith breathing cleanly (PM2.5 = 11)
+    // 22% - 56%: Smooth morph into 4-layer vertical exploded optical structure + staggered wire-drawn callouts
+    // 56% - 100%: Optical laser scatter & thermal airflow sweep from PM2.5 11 -> 118
+    const explode = smoothstep(0.18, 0.46, currentP);
+    const stress = smoothstep(0.56, 0.96, currentP);
+    const pm = 11 + stress * 107;
+    const co2 = Math.round(426 + stress * 940);
+
+    let numColor = '#A7D7CA';
+    let label = '空气洁净';
+    let activeChapter = currentP < 0.28 ? 0 : currentP < 0.62 ? 1 : 2;
+
+    if (activeChapter !== lastChapter) {
+      const next = chapterMeta[activeChapter];
+      clearTimeout(hudTimer);
+      if (lastChapter === -1 || reduced || manualLock) {
+        chamberTitle.classList.remove('hud-switching');
+        chamberDesc.classList.remove('hud-switching');
+        chamberTitle.textContent = next.title;
+        chamberDesc.textContent = next.desc;
+      } else {
+        chamberTitle.classList.add('hud-switching');
+        chamberDesc.classList.add('hud-switching');
+        hudTimer = setTimeout(() => {
+          chamberTitle.textContent = next.title;
+          chamberDesc.textContent = next.desc;
+          chamberTitle.classList.remove('hud-switching');
+          chamberDesc.classList.remove('hud-switching');
+        }, 160);
+      }
+      lastChapter = activeChapter;
+    }
+
+    if (pm >= 80) { label = '颗粒物偏高 · 请及时通风'; numColor = '#E7A287'; }
+    else if (pm >= 32) { label = '轻度偏高 · 建议开窗'; numColor = '#DFC498'; }
+
+    pmBig.textContent = String(Math.round(pm));
+    pmBig.style.color = numColor;
+    pmMeta.textContent = `二氧化碳 ${co2.toLocaleString()} ppm · ${label}`;
+
+    // Physical whole <-> exploded hardware vertical unfold & crossfade
+    imgWhole.style.opacity = String(clamp(1 - explode * 1.2, 0, 1).toFixed(3));
+    imgWhole.style.transform = `scale(${lerp(0.84, 0.76, explode).toFixed(4)}) translateY(${lerp(0, -18, explode).toFixed(1)}px)`;
+    imgExploded.style.opacity = String(clamp(explode * 1.2 - 0.1, 0, 1).toFixed(3));
+    imgExploded.style.transform = `scale(${lerp(0.94, 1.0, explode).toFixed(4)}) scaleY(${lerp(0.88, 1.0, explode).toFixed(4)}) translateY(${lerp(16, 0, explode).toFixed(1)}px)`;
+
+    // Staggered SVG wire-drawing + text reveal for all 4 modules (complete cleanly by 50% scroll)
+    calloutGroups.forEach((g, idx) => {
+      if (!g) return;
+      const start = 0.22 + idx * 0.045;
+      const tDraw = smoothstep(start, start + 0.13, currentP);
+      g.style.opacity = String(tDraw.toFixed(3));
+      const line = calloutLines[idx];
+      if (line) line.poly.style.strokeDashoffset = String((line.len * (1 - tDraw)).toFixed(1));
+    });
+
+    const r = Math.round(lerp(134, 228, stress));
+    const g = Math.round(lerp(210, 140, stress));
+    const b = Math.round(lerp(192, 102, stress));
+    const hsRect = hardwareStage.getBoundingClientRect();
+    const cvRect = frontCv.getBoundingClientRect();
+    const cx = hsRect.width > 10 ? (hsRect.left - cvRect.left + hsRect.width * 0.5) : W * 0.5;
+    const isMobile = W < 600;
+    const cy = hsRect.height > 10 ? (hsRect.top - cvRect.top + hsRect.height * 0.5) : H * (isMobile ? 0.64 : 0.58);
+    const hh = hsRect.height > 10 ? hsRect.height : (isMobile ? 280 : 490);
+
+    // 1. BACK CANVAS: volumetric glow + background rising laminar currents
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bctx.clearRect(0, 0, W, H);
+
+    const glow = bctx.createRadialGradient(cx, cy, 16, cx, cy, Math.min(W, H) * 0.46);
+    glow.addColorStop(0, `rgba(${r},${g},${b},${0.14 + stress * 0.09})`);
+    glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    bctx.fillStyle = glow;
+    bctx.fillRect(0, 0, W, H);
+
+    backParticles.forEach((pt) => {
+      const boost = 1 + stress * 1.15;
+      if (!reduced) {
+        pt.y -= pt.speed * 0.0034 * boost;
+        if (pt.y < -0.16) { pt.y = 1.14; pt.x = Math.random(); }
+      }
+      let px = pt.x * W;
+      const py = pt.y * H;
+
+      if (pointer.active) {
+        const pdx = px - pointer.x, pdy = py - pointer.y;
+        const pdist = Math.hypot(pdx, pdy);
+        if (pdist < 140 && pdist > 1) px += (pdx / pdist) * (1 - pdist / 140) * 32;
+      }
+
+      const wave = Math.sin(time * (1.1 + stress) + pt.phase + pt.y * 5) * (6 + stress * 13);
+      const x0 = px + wave, y0 = py;
+      const x1 = px + Math.sin(time * (1.1 + stress) + pt.phase + (pt.y + 0.08) * 5) * (6 + stress * 13);
+      const y1 = py + pt.len * (0.85 + stress * 0.4);
+
+      const grad = bctx.createLinearGradient(x0, y0, x1, y1);
+      grad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+      grad.addColorStop(0.5, `rgba(${r},${g},${b},${pt.alpha})`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      bctx.strokeStyle = grad;
+      bctx.lineWidth = pt.w;
+      bctx.beginPath();
+      bctx.moveTo(x0, y0);
+      bctx.quadraticCurveTo((x0 + x1) * 0.5, (y0 + y1) * 0.5, x1, y1);
+      bctx.stroke();
+    });
+
+    // 2. FRONT CANVAS: rising laminar thermal ribbons + 650nm laser scatter in exploded core
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.clearRect(0, 0, W, H);
+
+    const grilleY = cy - hh * lerp(0.255, 0.33, explode);
+    const plumeTop = Math.max(24, grilleY - hh * 0.27);
+    const plumeSpan = hh * 0.028;
+    for (let k = -4; k <= 4; k++) {
+      const startX = cx + k * plumeSpan;
+      const drift = Math.sin(time * (1.25 + stress) + k * 0.72) * (12 + stress * 18);
+      let endX = cx + k * (plumeSpan * 2.4) + drift;
+      if (pointer.active) {
+        const dx = endX - pointer.x, dy = (grilleY + plumeTop) * 0.5 - pointer.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 150 && d > 1) endX += (dx / d) * (1 - d / 150) * 42;
+      }
+      const pGrad = fctx.createLinearGradient(startX, grilleY, endX, plumeTop);
+      pGrad.addColorStop(0, `rgba(${r},${g},${b},0.52)`);
+      pGrad.addColorStop(0.55, `rgba(${r},${g},${b},0.20)`);
+      pGrad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      fctx.strokeStyle = pGrad;
+      fctx.lineWidth = 1.15;
+      fctx.beginPath();
+      fctx.moveTo(startX, grilleY);
+      fctx.bezierCurveTo(startX, grilleY - hh * 0.09, endX - drift * 0.3, plumeTop + hh * 0.11, endX, plumeTop);
+      fctx.stroke();
+    }
+
+    if (explode > 0.12) {
+      const coreY = cy + hh * 0.125;
+      const beamHalf = hh * 0.15;
+      const coreAlpha = clamp((explode - 0.12) / 0.65, 0, 1);
+
+      const beamGrad = fctx.createLinearGradient(cx - beamHalf, coreY, cx + beamHalf, coreY);
+      beamGrad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+      beamGrad.addColorStop(0.5, `rgba(${r},${g},${b},${(0.38 + stress * 0.52) * coreAlpha})`);
+      beamGrad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      fctx.strokeStyle = beamGrad;
+      fctx.lineWidth = 1.6;
+      fctx.beginPath();
+      fctx.moveTo(cx - beamHalf, coreY);
+      fctx.lineTo(cx + beamHalf, coreY);
+      fctx.stroke();
+
+      coreSpecks.forEach((sp) => {
+        if (!reduced) {
+          sp.y -= sp.speed * 0.0042 * (1 + stress * 1.2);
+          if (sp.y < 0) { sp.y = 1; sp.ox = (Math.random() - 0.5) * 140; }
+        }
+        const sy = lerp(cy + hh * 0.34, cy - hh * 0.35, 1 - sp.y);
+        const funnel = 1 - Math.abs(sy - coreY) / (hh * 0.52);
+        const sx = cx + (sp.ox * (hh / 490)) * (0.45 + 0.45 * (1 - clamp(funnel, 0, 1))) + Math.sin(time * 1.8 + sp.phase) * 7;
+        const nearLaser = Math.exp(-Math.pow((sy - coreY) / (hh * 0.08), 2));
+        const a = (0.12 + nearLaser * (0.55 + stress * 0.35)) * coreAlpha;
+        fctx.fillStyle = `rgba(${r},${g},${b},${clamp(a, 0, 0.92)})`;
+        fctx.beginPath();
+        fctx.arc(sx, sy, sp.r * (0.75 + nearLaser * (0.6 + stress * 0.7)), 0, Math.PI * 2);
+        fctx.fill();
+      });
+    }
+
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

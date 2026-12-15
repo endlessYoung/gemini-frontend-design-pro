@@ -12,7 +12,7 @@ license: Apache-2.0
 metadata:
   author: endlessYoung
   upstream: google-gemini/demolab (gemini-frontend-design v1.0.0)
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Gemini Frontend Design Pro
@@ -89,39 +89,40 @@ unless explicitly approved by the user in Stage 1 Round 2.
 Execute strictly against the confirmed `FRONTEND-SPEC` with zero cross-section
 token drift:
 
-- **Visual Direction & Color**: Honor explicit palettes; when open, select one
-  cohesive tonal color system from `references/surface-geometry-lock.md` rather
-  than falling back to generic beige/gray or dark neon. Keep desktop navigation
-  on one compact line with stronger brand presence than links; let hero surfaces
-  bleed to `y = 0` behind a borderless header. Define all tokens in `:root` /
-  `@theme` and reuse them 100% from top to footer.
-- **Physical Visuals vs. Schematics**: For physical products, hardware
-  exteriors, architecture, or editorial photography, **use image generation
-  (e.g., Nano Banana 3 / `generate_image`)** harmonized to `surface_0`/`surface_1`
-  with local relative paths instead of drawing crude wireframe boxes on Canvas.
-  Reserve Canvas/SVG for interactive cutaways, waveforms, and live data
-  visualizations (or overlay interactive callouts on the generated render).
-- **Opening Format Fit**: Dashboards, telemetry consoles, docs, news, and
-  utilities open directly into live content (`content_direct`) with zero `100vh`
-  marketing banner. When a hero is earned, abandon generic `50/50` split
-  templates (`left H1 + paragraph + 2 buttons + bottom KPI strip | right media
-  box`); keep hero copy `<= 25` words with at most one primary CTA and zero
-  bottom KPI strips.
-- **Surface & Geometry Lock**: Read `references/surface-geometry-lock.md` before
-  styling. Never mix two radius families or two border grammars on one page.
-- **Motion Choreography**: Read `references/motion-choreography.md` when
-  building pinned scroll stages or interactive Canvas/SVG visuals. Never use
-  `transition: all`; animate `transform` / `opacity` / `clip-path`, avoid idle
-  bobbing loops, and honor `@media (prefers-reduced-motion: reduce)`.
-- **UI & Copy Anti-Patterns (Strict Ban)**:
-  - No `.eyebrow`/`.kicker` labels above headings, no non-interactive decorative
-    pills/badges/tags, no synthetic `"LIVE"` pulsing dots or `"SCROLL"` cues,
-    and no decorative `01/02` prefixes unless genuinely sequential.
-  - At most one primary CTA per content section; use connected segmented
-    controls, tabs, radios, or switches instead of button walls; group via
-    whitespace, `1px` dividers, or surface tint rather than nested card cages.
-  - Cut filler (*"seamless"*, *"reimagined"*, *"elevate"*), avoid `<br><em>`
-    headline splits, and avoid em-dashes in generated UI copy.
+- **Art Direction Split (Showcase vs. Utility)**: Reserve compact `1px` grids
+  for dashboards/consoles. For brand, hardware, or editorial pages, ban equal
+  3-column card boxes and edge-to-edge navbars; enforce macro whitespace
+  (`120–160px`), asymmetric layouts (`62/38`, offset floats, rule-only spec
+  sheets), display serif/grotesk contrast (`lining-nums tabular-nums`), and
+  haptic surface depth (`references/surface-geometry-lock.md`).
+- **Hero Hierarchy & Opening Format**: Dashboards, consoles, docs, and utilities
+  open `content_direct` with zero hero banner. On product/hardware showcases,
+  **the Product Name & Category own the monumental `<h1>`** — never demote the
+  product name to a 12px kicker while enlarging a slogan. Abandon generic
+  `50/50` split templates; omit redundant hero buttons when nav + scroll
+  suffice, never slice decorative `border-top` lines across product photography,
+  and back any text over textured backgrounds with a frosted pill or scrim.
+- **Physical Visuals vs. Schematics**: Never draw crude Canvas wireframes for
+  physical products. Generate matched studio renders (e.g., Nano Banana 3) with
+  negative-space framing and consistent camera/lighting across whole & exploded
+  cutaway views; derive `:root` surfaces from materiality and layer real-time
+  Canvas physics + SVG callouts seamlessly over the render.
+- **Surface, Geometry & Motion**: Read `references/surface-geometry-lock.md`
+  (single `radius_family` + single `border_grammar` page-wide) and
+  `references/motion-choreography.md` (scroll-driven bidirectional full-bleed
+  portals, zero sliders/progress bars, default cursor, aspect-locked callouts,
+  `transform`/`opacity`/`clip-path` only, `prefers-reduced-motion`).
+- **UI, Metric & Copy Discipline (Strict Ban)**:
+  - No `.eyebrow`/`.kicker` labels, decorative non-interactive tags, synthetic
+    `"LIVE"` pulsing dots, button walls, nested card cages, or fake `01/02`
+    prefixes.
+  - **Self-Explanatory Dynamic Metrics**: Every animated or scroll-scrubbed
+    counter MUST carry an explicit label, inline unit, and state meaning right
+    beside the number (never float an unexplained bare numeral).
+  - **Authentic Product Copy (Zero AI Tone)**: Ban poetic/Zen filler and AI
+    clichés in English & Chinese (*"seamless"*, *"reimagined"*, *"elevate"*,
+    `以器测气`, `静默呼吸`, `不是……而是……`, em-dashes). State real mechanics,
+    materials, and usage directly, and prevent CJK single-character orphan wraps.
 
 ---
 
@@ -140,11 +141,11 @@ Verify both code fidelity and rendered output before finishing:
 
 **Visual QA Execution Rules**:
 
-1. **Render & inspect**: When browser tools are available, serve the page
-   locally, capture desktop (`1280px–1440px`, opening + scrolled keyframes) and
-   mobile (`390x844`) screenshots, run the console check below, and fix clear
-   defects (clipping, overlap, overflow, contrast, console errors) via
-   `Fix → Recheck`.
+1. **Render & inspect**: When browser tools are available, capture desktop
+   (`1440×860`, opening + scrolled keyframes + portal entry/exit), compact
+   laptop (`1280×680`), and mobile (`390×844`) views; run the console check
+   below and fix clipping, HUD/callout overlap, orphan CJK wraps, contrast, or
+   console errors via `Fix → Recheck`.
 2. **Bounded repair (max 2 rounds)**: Cap automatic visual repair at **2
    rounds**. If defects remain after 2 rounds, stop modifying and report the
    remaining issues to the user. If the root cause is a contradiction in
